@@ -25,6 +25,7 @@ App personal (PWA) para entrenar en pareja con **rutinas aleatorias pero balance
 | [`docs/06-nutricion.md`](docs/06-nutricion.md) | Macros, seguimiento y recetas con IA |
 | [`docs/07-arquitectura.md`](docs/07-arquitectura.md) | Stack técnico, modelo de datos, estructura |
 | [`docs/08-experiencia-visual.md`](docs/08-experiencia-visual.md) | Diseño visual/didáctico: animaciones, mapa muscular, poco texto |
+| [`docs/09-salud-y-respaldo.md`](docs/09-salud-y-respaldo.md) | Seguimiento de peso/medidas y respaldo en Google Drive |
 | [`docs/decisiones.md`](docs/decisiones.md) | Registro de decisiones y preguntas abiertas |
 
 ## Convenciones del plan

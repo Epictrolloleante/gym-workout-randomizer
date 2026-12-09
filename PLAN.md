@@ -2,7 +2,7 @@
 
 Leyenda: `[x]` hecho · `[~]` en progreso · `[ ]` pendiente
 
-Última actualización: 2026-12-09 (MVP publicado en GitHub Pages; puliendo animaciones)
+Última actualización: 2026-12-09 (pestaña Salud con gráficas y respaldo en Google Drive)
 
 ---
 
@@ -108,8 +108,8 @@ Leyenda: `[x]` hecho · `[~]` en progreso · `[ ]` pendiente
 - [ ] Sugerencia de progresión ("la vez pasada 4×10 con 20 kg → prueba 22.5")
 - [ ] Evitar ejercicios hechos en las últimas 2–3 sesiones del mismo tipo
 - [ ] Sugerencia de rotar distribución cada 4–6 semanas
-- [ ] Sincronización entre los dos celulares (Supabase o backend en VPS)
-- [ ] Respaldo/exportación de datos
+- [~] Sincronización entre celulares: respaldo con auto-sync en el Google Drive del usuario (misma cuenta = mismos datos) — 2026-12-09, falta crear el Client ID (ver `docs/09`)
+- [x] Respaldo de ajustes, historial y salud en Google Drive (carpeta privada de la app) — 2026-12-09
 
 ## Fase 3 — Nutrición
 
@@ -120,7 +120,7 @@ Leyenda: `[x]` hecho · `[~]` en progreso · `[ ]` pendiente
 - [ ] Datos de perfil (sexo, edad, estatura, peso, actividad, peso meta)
 - [ ] Cálculo de calorías objetivo (déficit moderado) y proteína
 - [ ] Check diario: proteína, calorías, pasos
-- [ ] Registro semanal de peso y cintura + gráficas de tendencia
+- [x] Registro de peso y medidas por persona + gráficas de tendencia y comparación (pestaña 📈 Salud) — 2026-12-09
 - [ ] Backend en VPS para recetas con IA (la llave de API no va en el celular)
 - [ ] Recetas a partir de lista de ingredientes (texto)
 - [ ] Recetas a partir de foto del refri

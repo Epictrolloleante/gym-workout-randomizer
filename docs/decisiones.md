@@ -17,6 +17,8 @@
 | 2026-12-08 | Duración como **rango configurable** (mín–máx), no un valor fijo | Preferencia de los usuarios |
 | 2026-12-08 | Porciones de recetas **por persona** según sexo, edad, estatura, peso y meta | Cada quien tiene requerimientos distintos |
 | 2026-12-08 | Recetas: interino con Proyecto en la app de Claude; integración con API de Console en Fase 3 | La suscripción no incluye API; no usar Claude Code como backend |
+| 2026-12-09 | Respaldo/sync en el **Google Drive de cada usuario**, sin servidor propio; GitHub Pages solo sirve la app | Los datos son del usuario; nada se guarda en el repo ni en Pages |
+| 2026-12-09 | Seguimiento de salud con **varias personas**, peso + medidas opcionales, gráficas propias en SVG | Requisito; sin librerías extra |
 
 ## Preguntas abiertas
 
@@ -24,7 +26,7 @@
 |---|---|---|---|
 | 1 | Duración por sesión | Rango configurable (ej. 65–80 min) | ✅ Resuelta 2026-12-08 |
 | 2 | Imágenes de ejercicios | free-exercise-db + animaciones generadas para máquinas sin equivalente | ✅ Permiso dado 2026-12-08 |
-| 3 | Sincronización entre celulares | Supabase / API en VPS | ⏳ Fase 2 |
+| 3 | Sincronización entre celulares | Google Drive del propio usuario (`appDataFolder`) | ✅ Resuelta 2026-12-09 |
 | 4 | Despliegue | VPS / hosting estático (Netlify, Cloudflare Pages) | ⏳ Antes de 1.5 |
 | 5 | Nombre de la app | — | ⏳ Pendiente |
 | 6 | ¿Hay barra libre fuera del rack, kettlebells o rueda de abdomen? | — | ⏳ Pendiente |

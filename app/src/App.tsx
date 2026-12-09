@@ -2,17 +2,18 @@ import { useEffect, useMemo, useState } from 'react';
 import { Animacion } from './componentes/Animacion';
 import { Visor } from './componentes/Visor';
 import { Galeria } from './componentes/Galeria';
+import { Salud, TarjetaSync } from './componentes/Salud';
 import { MapaMuscular } from './componentes/MapaMuscular';
 import { EQUIPO, esUnilateral } from './data/ejercicios';
 import { DISTRIBUCIONES, PLANTILLAS } from './data/plantillas';
 import type { BloqueCardio, Config, ItemRutina, MaquinaCardio, Rutina, TipoDia } from './data/tipos';
-import { CONFIG_INICIAL, useConfig, useHistorial, useRutinaActual } from './estado';
+import { CONFIG_INICIAL, useConfig, useHistorial, useRutinaActual, useSalud } from './estado';
 import { diasPorSemana, iniciarSesion, recientes, registrarSesion } from './sesion';
 import { cambiarCardio, MAQUINAS } from './generador/cardio';
 import { cambiarEjercicio, type Contexto } from './generador/generar';
 import { diaQueToca, distribucionActiva, recomendarDistribucion } from './generador/rotacion';
 
-type Pantalla = 'hoy' | 'rutina' | 'catalogo' | 'ajustes';
+type Pantalla = 'hoy' | 'rutina' | 'salud' | 'catalogo' | 'ajustes';
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
@@ -27,6 +28,7 @@ export default function App() {
   const [config, setConfig] = useConfig();
   const [historial, setHistorial] = useHistorial();
   const [rutina, setRutina] = useRutinaActual();
+  const [salud, setSalud] = useSalud();
   const [pantalla, setPantalla] = useState<Pantalla>(location.hash === '#galeria' ? 'catalogo' : rutina ? 'rutina' : 'hoy');
 
   const ctx = (tipoDia?: TipoDia): Contexto => ({
@@ -56,6 +58,7 @@ export default function App() {
         <VistaRutina rutina={rutina} config={config} setRutina={setRutina} ctx={ctx(rutina.tipoDia)} onTerminar={terminar}
           onDescartar={() => { setRutina(null); setPantalla('hoy'); }} />
       )}
+      {pantalla === 'salud' && <Salud datos={salud} setDatos={setSalud} />}
       {pantalla === 'catalogo' && <Galeria />}
       {pantalla === 'ajustes' && <Ajustes config={config} setConfig={setConfig} historial={historial} />}
 
@@ -63,6 +66,7 @@ export default function App() {
         {([
           ['hoy', '🏠', 'Hoy'],
           ['rutina', '📋', 'Rutina'],
+          ['salud', '📈', 'Salud'],
           ['catalogo', '📚', 'Catálogo'],
           ['ajustes', '⚙️', 'Ajustes'],
         ] as const).map(([id, ic, txt]) => (
@@ -392,6 +396,8 @@ function Ajustes({ config, setConfig, historial }: { config: Config; setConfig: 
           })}
         </div>
       </section>
+
+      <TarjetaSync />
 
       <button onClick={() => setConfig(CONFIG_INICIAL)} className="w-full rounded-2xl bg-zinc-800 py-3 text-sm text-zinc-400">Restablecer ajustes</button>
     </div>

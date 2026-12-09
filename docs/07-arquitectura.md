@@ -9,7 +9,7 @@
 | Datos locales | localStorage (MVP) → IndexedDB en Fase 2 | Historial y configuración sin internet |
 | Offline | Service worker (vite-plugin-pwa) | El gym tiene mala señal |
 | Pruebas | Vitest | Pruebas del generador |
-| Sincronización (Fase 2) | Supabase **o** API propia en el VPS | Compartir sesiones entre los dos celulares |
+| Sincronización | **Google Drive del usuario** (`appDataFolder`, OAuth por redirección, sin servidor) | Respaldo y cambio de celular; ver `docs/09` |
 | Backend IA (Fase 3) | API pequeña en el VPS (FastAPI o Node) | Proteger la llave de la API de IA |
 | Despliegue | **GitHub Pages** (gratis, HTTPS) | La PWA requiere HTTPS |
 
@@ -32,6 +32,8 @@ gym-app/
         │   ├── rotacion.ts      # secuencia, abdomen, recomendación
         │   └── generar.test.ts
         ├── componentes/         # Animacion (SVG), poses, MapaMuscular
+        ├── salud.ts             # peso y medidas por persona
+        ├── sync/                # respaldo en Google Drive (mezcla + OAuth)
         ├── estado.ts            # guardado local
         └── App.tsx              # pantallas Hoy / Rutina / Ajustes
 ```
