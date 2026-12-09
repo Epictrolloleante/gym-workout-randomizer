@@ -86,7 +86,7 @@ function EscenaSvg({ escena }: { escena: Escena }) {
     case 'respaldo-frente':
       return <g fill={c}><rect x="78" y="44" width="44" height="90" rx="4" opacity="0.6" /><rect x="70" y="134" width="60" height="9" rx="3" /><rect x="96" y="143" width="8" height="45" /></g>;
     case 'maquina-frente':
-      return <g fill={c}><rect x="78" y="44" width="44" height="90" rx="4" opacity="0.6" /><rect x="70" y="134" width="60" height="9" rx="3" /><rect x="96" y="143" width="8" height="45" /><rect x="40" y="48" width="8" height="40" rx="3" opacity="0.8" /><rect x="152" y="48" width="8" height="40" rx="3" opacity="0.8" /></g>;
+      return <g fill={c}><rect x="78" y="44" width="44" height="90" rx="4" opacity="0.6" /><rect x="70" y="134" width="60" height="9" rx="3" /><rect x="96" y="143" width="8" height="45" /></g>;
     case 'banco-frente':
       return <g fill={c}><rect x="70" y="134" width="60" height="9" rx="3" /><rect x="76" y="143" width="6" height="45" /><rect x="118" y="143" width="6" height="45" /></g>;
     case 'tapete':
@@ -163,6 +163,17 @@ export function Animacion({ ejercicio, activa = true, className, angulo }: {
         <g stroke="#71717a" strokeLinecap="round">
           <line x1={rielX} y1="6" x2={rielX} y2="189" strokeWidth="4" />
           <line x1={rielX - 8} y1="6" x2={rielX + 8} y2="6" strokeWidth="5" />
+        </g>
+      )}
+      {ejercicio.patron === 'apertura-maquina' && (
+        // Peck deck: cada brazo de la máquina baja del marco y su cojín va pegado al antebrazo; se mueven juntos.
+        <g stroke="#71717a" strokeLinecap="round">
+          {([['cod', 'man'], ['cod2', 'man2']] as const).map(([c, m]) => (
+            <g key={c}>
+              <line x1={p[c][0]} y1="40" x2={p[m][0]} y2={p[m][1]} strokeWidth="4" />
+              <line x1={p[c][0]} y1={p[c][1] + 4} x2={p[m][0]} y2={p[m][1] - 4} strokeWidth="12" stroke="#52525b" />
+            </g>
+          ))}
         </g>
       )}
       {imp === 'maquina' && anim.palanca && (
@@ -299,7 +310,8 @@ function limiteCodo(ej: Ejercicio): number | null {
 function poses3D(ejercicio: Ejercicio, anim: Anim): [Pose3, Pose3] {
   let [a, b] = poses3DBase(ejercicio, anim);
   const limite = limiteCodo(ejercicio);
-  if (limite !== null) {
+  // Las poses hechas en 3D ya respetan el límite (y moverlas rompería la flexión constante del codo).
+  if (limite !== null && !anim.tresD) {
     [a, b] = limitarCodos(a, b, limite);
     if (!anim.frente && implemento(ejercicio, !!anim.polea) === 'barra') {
       // Con barra las manos siguen al ancho de la barra.
@@ -435,6 +447,11 @@ function Vista3D({ ejercicio, anim, fase, grados, elevacion, nota, className }: 
       implementos.push(segmento(mas(q.pie, [-6, 0, 0]), mas(q.pie2, [6, 0, 0]), COLOR_IMPLEMENTO, 8, 'plataforma'));
     } else if (['ext-rodilla', 'curl-femoral', 'curl-femoral-acostado'].includes(ejercicio.patron)) {
       implementos.push(segmento(mas(q.tob, [-4, 0, 0]), mas(q.tob2, [4, 0, 0]), COLOR_IMPLEMENTO, 8, 'rodillo'));
+    } else if (ejercicio.patron === 'apertura-maquina') {
+      for (const [c, m] of [[q.cod, q.man], [q.cod2, q.man2]]) {
+        mueble.push(segmento(m, [m[0], 40, m[2]], '#71717a', 4, 'brazo-peck' + m[0]));
+        implementos.push(segmento(c, m, '#52525b', 11, 'cojin' + c[0]));
+      }
     } else if (ejercicio.patron === 'dominada') {
       implementos.push(segmento(mas(q.man, [-8, 0, 0]), mas(q.man2, [8, 0, 0]), COLOR_IMPLEMENTO, 5, 'barra-dom'));
     } else if (!['pantorrilla'].includes(ejercicio.patron)) {

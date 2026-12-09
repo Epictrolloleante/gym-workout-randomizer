@@ -401,50 +401,58 @@ export const ANIMACIONES: Record<Patron, Animacion> = {
     escena: 'banco', ejeMancuerna: [0, 0, 9],
     a: ACOSTADO, b: ACOSTADO,
     tresD: {
-      angulo: 0, elevacion: 58,
-      a: {
-        cab: [0, 140, -102], hom: [-15, 146, -84], hom2: [15, 146, -84], cod: [-18, 119, -84], cod2: [18, 119, -84], man: [-10, 94, -84], man2: [10, 94, -84],
-        cad: [-9, 148, -30], cad2: [9, 148, -30], rod: [-12, 150, 6], rod2: [12, 150, 6], tob: [-14, 184, 10], tob2: [14, 184, 10], pie: [-14, 188, 22], pie2: [14, 188, 22],
-      },
-      b: {
-        cab: [0, 140, -102], hom: [-15, 146, -84], hom2: [15, 146, -84], cod: [-41, 152, -84], cod2: [41, 152, -84], man: [-64, 142, -84], man2: [64, 142, -84],
-        cad: [-9, 148, -30], cad2: [9, 148, -30], rod: [-12, 150, 6], rod2: [12, 150, 6], tob: [-14, 184, 10], tob2: [14, 184, 10], pie: [-14, 188, 22], pie2: [14, 188, 22],
-      },
+      angulo: 0, elevacion: 72,
+      a: { cab: [0, 140, -102], hom: [-15, 146, -84], hom2: [15, 146, -84], cad: [-9, 148, -30], cad2: [9, 148, -30], rod: [-12, 150, 6], rod2: [12, 150, 6], tob: [-14, 184, 10], tob2: [14, 184, 10], pie: [-14, 188, 22], pie2: [14, 188, 22], cod: [-18, 119, -78], man: [-13, 93, -78], cod2: [18, 119, -78], man2: [13, 93, -78] },
+      b: { cab: [0, 140, -102], hom: [-15, 146, -84], hom2: [15, 146, -84], cad: [-9, 148, -30], cad2: [9, 148, -30], rod: [-12, 150, 6], rod2: [12, 150, 6], tob: [-14, 184, 10], tob2: [14, 184, 10], pie: [-14, 188, 22], pie2: [14, 188, 22], cod: [-39, 148, -70], man: [-60, 141, -57], cod2: [39, 148, -70], man2: [60, 141, -57] },
     },
   },
+
   'apertura-inclinada': {
     // Igual que la apertura plana pero con el respaldo inclinado: los brazos se abren a los lados del pecho alto.
     escena: 'banco-inclinado', ejeMancuerna: [0, 0, 9],
     a: ACOSTADO, b: ACOSTADO,
     tresD: {
-      angulo: 0, elevacion: 48,
-      a: {
-        cab: [0, 104, -82], hom: [-15, 118, -70], hom2: [15, 118, -70], cod: [-18, 92, -74], cod2: [18, 92, -74], man: [-10, 67, -76], man2: [10, 67, -76],
-        cad: [-9, 150, -30], cad2: [9, 150, -30], rod: [-12, 150, 6], rod2: [12, 150, 6], tob: [-14, 184, 10], tob2: [14, 184, 10], pie: [-14, 188, 22], pie2: [14, 188, 22],
-      },
-      b: {
-        cab: [0, 104, -82], hom: [-15, 118, -70], hom2: [15, 118, -70], cod: [-41, 124, -74], cod2: [41, 124, -74], man: [-64, 114, -74], man2: [64, 114, -74],
-        cad: [-9, 150, -30], cad2: [9, 150, -30], rod: [-12, 150, 6], rod2: [12, 150, 6], tob: [-14, 184, 10], tob2: [14, 184, 10], pie: [-14, 188, 22], pie2: [14, 188, 22],
-      },
+      angulo: 0, elevacion: 62,
+      a: { cab: [0, 104, -82], hom: [-15, 118, -70], hom2: [15, 118, -70], cad: [-9, 150, -30], cad2: [9, 150, -30], rod: [-12, 150, 6], rod2: [12, 150, 6], tob: [-14, 184, 10], tob2: [14, 184, 10], pie: [-14, 188, 22], pie2: [14, 188, 22], cod: [-18, 90, -67], man: [-12, 65, -67], cod2: [18, 90, -67], man2: [12, 65, -67] },
+      b: { cab: [0, 104, -82], hom: [-15, 118, -70], hom2: [15, 118, -70], cad: [-9, 150, -30], cad2: [9, 150, -30], rod: [-12, 150, 6], rod2: [12, 150, 6], tob: [-14, 184, 10], tob2: [14, 184, 10], pie: [-14, 188, 22], pie2: [14, 188, 22], cod: [-39, 129, -61], man: [-63, 129, -51], cod2: [39, 129, -61], man2: [63, 129, -51] },
     },
   },
+
   'cruce-polea': {
     // Entre dos poleas a la altura del pecho: brazos abiertos casi rectos que se juntan al frente.
     escena: 'ninguna', frente: true, polea: [8, 50], polea2: [192, 50],
     a: con(FRENTE_PARADO, { cod: [62, 58], man: [38, 64], cod2: [138, 58], man2: [162, 64] }),
     b: con(FRENTE_PARADO, { cod: [74, 62], man: [96, 70], cod2: [126, 62], man2: [104, 70] }),
+    // Hecho en 3D: el codo mantiene la misma flexión ligera y el brazo gira desde el hombro en un solo plano.
+    tresD: {
+      angulo: 20, elevacion: 10,
+      a: { cab: [0, 30, 0], hom: [-14, 52, 0], hom2: [14, 52, 0], cad: [-8, 106, 0], cad2: [8, 106, 0], rod: [-8, 146, 0], rod2: [8, 146, 0], tob: [-8, 184, 0], tob2: [8, 184, 0], pie: [-10, 188, 12], pie2: [10, 188, 12], cod: [-39, 64, 0], man: [-59, 77, 10], cod2: [39, 64, 0], man2: [59, 77, 10] },
+      b: { cab: [0, 30, 0], hom: [-14, 52, 0], hom2: [14, 52, 0], cad: [-8, 106, 0], cad2: [8, 106, 0], rod: [-8, 146, 0], rod2: [8, 146, 0], tob: [-8, 184, 0], tob2: [8, 184, 0], pie: [-10, 188, 12], pie2: [10, 188, 12], cod: [-18, 64, 25], man: [-12, 70, 49], cod2: [18, 64, 25], man2: [12, 70, 49] },
+    },
   },
   'cruce-polea-baja': {
     // Poleas abajo: las manos suben en diagonal desde los lados de la cadera hasta juntarse a la altura del pecho alto (codos abajo del hombro).
     escena: 'ninguna', frente: true, polea: [8, 186], polea2: [192, 186],
     a: con(FRENTE_PARADO, { cod: [68, 74], man: [52, 96], cod2: [132, 74], man2: [148, 96] }),
     b: con(FRENTE_PARADO, { cod: [80, 68], man: [96, 56], cod2: [120, 68], man2: [104, 56] }),
+    // Hecho en 3D: el codo mantiene la misma flexión ligera y el brazo gira desde el hombro en un solo plano.
+    tresD: {
+      angulo: 20, elevacion: 10,
+      a: { cab: [0, 30, 0], hom: [-14, 52, 0], hom2: [14, 52, 0], cad: [-8, 106, 0], cad2: [8, 106, 0], rod: [-8, 146, 0], rod2: [8, 146, 0], tob: [-8, 184, 0], tob2: [8, 184, 0], pie: [-10, 188, 12], pie2: [10, 188, 12], cod: [-30, 75, 0], man: [-43, 94, 11], cod2: [30, 75, 0], man2: [43, 94, 11] },
+      b: { cab: [0, 30, 0], hom: [-14, 52, 0], hom2: [14, 52, 0], cad: [-8, 106, 0], cad2: [8, 106, 0], rod: [-8, 146, 0], rod2: [8, 146, 0], tob: [-8, 184, 0], tob2: [8, 184, 0], pie: [-10, 188, 12], pie2: [10, 188, 12], cod: [-19, 62, 26], man: [-18, 61, 52], cod2: [19, 62, 26], man2: [18, 61, 52] },
+    },
   },
   'cruce-polea-alta': {
     // Poleas arriba: las manos bajan en diagonal desde arriba y a los lados hasta juntarse frente a la cadera.
     escena: 'ninguna', frente: true, polea: [8, 6], polea2: [192, 6],
     a: con(FRENTE_PARADO, { cod: [64, 40], man: [44, 24], cod2: [136, 40], man2: [156, 24] }),
     b: con(FRENTE_PARADO, { cod: [80, 76], man: [96, 100], cod2: [120, 76], man2: [104, 100] }),
+    // Hecho en 3D: el codo mantiene la misma flexión ligera y el brazo gira desde el hombro en un solo plano.
+    tresD: {
+      angulo: 20, elevacion: 10,
+      a: { cab: [0, 30, 0], hom: [-14, 52, 0], hom2: [14, 52, 0], cad: [-8, 106, 0], cad2: [8, 106, 0], rod: [-8, 146, 0], rod2: [8, 146, 0], tob: [-8, 184, 0], tob2: [8, 184, 0], pie: [-10, 188, 12], pie2: [10, 188, 12], cod: [-41, 59, 0], man: [-62, 74, 7], cod2: [41, 59, 0], man2: [62, 74, 7] },
+      b: { cab: [0, 30, 0], hom: [-14, 52, 0], hom2: [14, 52, 0], cad: [-8, 106, 0], cad2: [8, 106, 0], rod: [-8, 146, 0], rod2: [8, 146, 0], tob: [-8, 184, 0], tob2: [8, 184, 0], pie: [-10, 188, 12], pie2: [10, 188, 12], cod: [-17, 75, 16], man: [-9, 94, 31], cod2: [17, 75, 16], man2: [9, 94, 31] },
+    },
   },
   'bisagra-una': {
     // De pie en una pierna: el torso baja al frente mientras la otra pierna sube atrás, en línea con la espalda.
