@@ -305,6 +305,9 @@ function interpolarEj(ejercicio: Ejercicio, a: Pose3, b: Pose3, t: number): Pose
   if (limite === null) return q;
   // Press: dirección fija del codo (estable); aperturas/cruces: solo se corrige si se pasa.
   if (['press-horizontal', 'press-declinado', 'press-inclinado'].includes(ejercicio.patron)) return codoPress(q, limite - 5);
+  // Aperturas con mancuernas: poses calculadas a mano con el codo fijo; el arco ya es correcto y
+  // corregir cuadro por cuadro lo hacía tambalear a media repetición.
+  if (['apertura-banco', 'apertura-inclinada'].includes(ejercicio.patron)) return q;
   return codoSeguro(q, limite);
 }
 

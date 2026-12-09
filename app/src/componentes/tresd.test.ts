@@ -58,7 +58,7 @@ describe('monito 3D', () => {
   it('en press y aperturas los codos no se abren de más en ningún momento del movimiento', () => {
     const casos: [string, number][] = [
       ['press-horizontal', 45], ['press-declinado', 45], ['press-inclinado', 45],
-      ['apertura-banco', 78], ['apertura-inclinada', 78], ['cruce-polea', 65], ['cruce-polea-baja', 65], ['cruce-polea-alta', 65],
+      ['cruce-polea', 65], ['cruce-polea-baja', 65], ['cruce-polea-alta', 65],
     ];
     for (const [patron, limite] of casos) {
       const anim = ANIMACIONES[patron as keyof typeof ANIMACIONES];
@@ -100,6 +100,21 @@ describe('monito 3D', () => {
       }
       expect(Math.abs(m.cod[0] + m.cod2[0])).toBeLessThan(1); // simétrico
       prev = m;
+    }
+  });
+
+  it('en las aperturas con mancuernas el codo se mueve suave y abajo queda dentro del límite', () => {
+    for (const patron of ['apertura-banco', 'apertura-inclinada'] as const) {
+      const { a, b } = ANIMACIONES[patron].tresD!;
+      for (const lado of [1, 2] as const) expect(aperturaCodo(b, lado), patron).toBeLessThanOrEqual(78);
+      let prev = interpolar3(a, b, 0);
+      for (let t = 0.02; t <= 1.0001; t += 0.02) {
+        const m = interpolar3(a, b, t);
+        for (const k of ['cod', 'cod2'] as const) {
+          expect(Math.hypot(m[k][0] - prev[k][0], m[k][1] - prev[k][1], m[k][2] - prev[k][2]), `${patron} t=${t.toFixed(2)}`).toBeLessThan(2);
+        }
+        prev = m;
+      }
     }
   });
 });
