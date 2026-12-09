@@ -83,3 +83,9 @@ Al abrir un ejercicio (detalle en la rutina o tocando una tarjeta del Catálogo)
 - Pantalla **📚 Catálogo** (o `#galeria`): todos los ejercicios con su animación y mapa muscular, con buscador.
 - Agregar `?pose=0` o `?pose=1` a la URL congela todas las animaciones en la pose inicial o final, para revisarlas con capturas.
 - Para probar cambios sin caché del service worker usar `npm run dev` (en desarrollo no se registra).
+
+### Orden de dibujo
+
+- La profundidad de cada pieza toma en cuenta la elevación de la cámara (vista desde arriba: lo más alto queda al frente).
+- Cada hombro es una tapa redonda que va siempre encima del torso, salvo el hombro lejano en vistas casi de perfil. Así el brazo sale del hombro y el borde del torso no lo tapa.
+- Cruces en polea y peck deck se ven de frente (ángulo 0, elevación 18) para que ambos lados se vean iguales.

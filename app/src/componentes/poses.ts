@@ -425,7 +425,7 @@ export const ANIMACIONES: Record<Patron, Animacion> = {
     b: con(FRENTE_PARADO, { cod: [74, 62], man: [96, 70], cod2: [126, 62], man2: [104, 70] }),
     // Hecho en 3D: el codo mantiene la misma flexión ligera y el brazo gira desde el hombro en un solo plano.
     tresD: {
-      angulo: 20, elevacion: 10,
+      angulo: 0, elevacion: 18,
       a: { cab: [0, 30, 0], hom: [-14, 52, 0], hom2: [14, 52, 0], cad: [-8, 106, 0], cad2: [8, 106, 0], rod: [-8, 146, 0], rod2: [8, 146, 0], tob: [-8, 184, 0], tob2: [8, 184, 0], pie: [-10, 188, 12], pie2: [10, 188, 12], cod: [-39, 64, 0], man: [-59, 77, 10], cod2: [39, 64, 0], man2: [59, 77, 10] },
       b: { cab: [0, 30, 0], hom: [-14, 52, 0], hom2: [14, 52, 0], cad: [-8, 106, 0], cad2: [8, 106, 0], rod: [-8, 146, 0], rod2: [8, 146, 0], tob: [-8, 184, 0], tob2: [8, 184, 0], pie: [-10, 188, 12], pie2: [10, 188, 12], cod: [-18, 64, 25], man: [-12, 70, 49], cod2: [18, 64, 25], man2: [12, 70, 49] },
     },
@@ -437,7 +437,7 @@ export const ANIMACIONES: Record<Patron, Animacion> = {
     b: con(FRENTE_PARADO, { cod: [80, 68], man: [96, 56], cod2: [120, 68], man2: [104, 56] }),
     // Hecho en 3D: el codo mantiene la misma flexión ligera y el brazo gira desde el hombro en un solo plano.
     tresD: {
-      angulo: 20, elevacion: 10,
+      angulo: 0, elevacion: 18,
       a: { cab: [0, 30, 0], hom: [-14, 52, 0], hom2: [14, 52, 0], cad: [-8, 106, 0], cad2: [8, 106, 0], rod: [-8, 146, 0], rod2: [8, 146, 0], tob: [-8, 184, 0], tob2: [8, 184, 0], pie: [-10, 188, 12], pie2: [10, 188, 12], cod: [-30, 75, 0], man: [-43, 94, 11], cod2: [30, 75, 0], man2: [43, 94, 11] },
       b: { cab: [0, 30, 0], hom: [-14, 52, 0], hom2: [14, 52, 0], cad: [-8, 106, 0], cad2: [8, 106, 0], rod: [-8, 146, 0], rod2: [8, 146, 0], tob: [-8, 184, 0], tob2: [8, 184, 0], pie: [-10, 188, 12], pie2: [10, 188, 12], cod: [-19, 62, 26], man: [-18, 61, 52], cod2: [19, 62, 26], man2: [18, 61, 52] },
     },
@@ -449,7 +449,7 @@ export const ANIMACIONES: Record<Patron, Animacion> = {
     b: con(FRENTE_PARADO, { cod: [80, 76], man: [96, 100], cod2: [120, 76], man2: [104, 100] }),
     // Hecho en 3D: el codo mantiene la misma flexión ligera y el brazo gira desde el hombro en un solo plano.
     tresD: {
-      angulo: 20, elevacion: 10,
+      angulo: 0, elevacion: 18,
       a: { cab: [0, 30, 0], hom: [-14, 52, 0], hom2: [14, 52, 0], cad: [-8, 106, 0], cad2: [8, 106, 0], rod: [-8, 146, 0], rod2: [8, 146, 0], tob: [-8, 184, 0], tob2: [8, 184, 0], pie: [-10, 188, 12], pie2: [10, 188, 12], cod: [-41, 59, 0], man: [-62, 74, 7], cod2: [41, 59, 0], man2: [62, 74, 7] },
       b: { cab: [0, 30, 0], hom: [-14, 52, 0], hom2: [14, 52, 0], cad: [-8, 106, 0], cad2: [8, 106, 0], rod: [-8, 146, 0], rod2: [8, 146, 0], tob: [-8, 184, 0], tob2: [8, 184, 0], pie: [-10, 188, 12], pie2: [10, 188, 12], cod: [-17, 75, 16], man: [-9, 94, 31], cod2: [17, 75, 16], man2: [9, 94, 31] },
     },
@@ -484,7 +484,7 @@ export const ANIMACIONES: Record<Patron, Animacion> = {
     b: con(FRENTE_SENTADO, { cod: [76, 86], man: [82, 60], cod2: [124, 86], man2: [118, 60] }),
     // Hecho en 3D: el codo mantiene la misma flexión ligera y el brazo gira desde el hombro (como los cruces).
     tresD: {
-      angulo: 20, elevacion: 10,
+      angulo: 0, elevacion: 18,
       a: { cab: [0, 54, 0], hom: [-14, 76, 0], hom2: [14, 76, 0], cad: [-8, 130, 0], cad2: [8, 130, 0], rod: [-12, 134, 40], rod2: [12, 134, 40], tob: [-12, 172, 42], tob2: [12, 172, 42], pie: [-12, 177, 54], pie2: [12, 177, 54], cod: [-41, 83, -2], man: [-65, 92, 4], cod2: [41, 83, -2], man2: [65, 92, 4] },
       b: { cab: [0, 54, 0], hom: [-14, 76, 0], hom2: [14, 76, 0], cad: [-8, 130, 0], cad2: [8, 130, 0], rod: [-12, 134, 40], rod2: [12, 134, 40], tob: [-12, 172, 42], tob2: [12, 172, 42], pie: [-12, 177, 54], pie2: [12, 177, 54], cod: [-19, 83, 27], man: [-14, 88, 52], cod2: [19, 83, 27], man2: [14, 88, 52] },
     },

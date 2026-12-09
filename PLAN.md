@@ -88,6 +88,7 @@ Leyenda: `[x]` hecho · `[~]` en progreso · `[ ]` pendiente
 - [x] Cruces en polea (los 3) y aperturas con mancuernas hechos en 3D con el codo en flexión constante (sin contorsiones); aperturas con cámara más alta; peck deck con brazo y cojín que se mueven con el antebrazo — 2026-12-09
 - [x] Press con barra/mancuernas/Smith: la carga sube en vertical desde el pecho bajo (no en arco ni perpendicular al pecho); riel del Smith donde pasa la barra; codo corregido cuadro por cuadro girándolo sobre la línea hombro–mano; peck deck de agarraderas en 3D — 2026-12-09
 - [x] Press: codo con dirección fija por cuadro (sin tambaleo hacia el centro), siempre debajo de la mano; aperturas con brazos casi perpendiculares (desde arriba salen del hombro) — 2026-12-09
+- [x] Hombros dibujados encima del torso (aperturas desde arriba, cruces a media repetición); profundidad correcta con cámara elevada; cruces/peck deck vistos de frente con agarre en ambas manos — 2026-12-09
 - [ ] Escenas específicas por máquina (hack, sentadilla perfecta)
 
 ### 1.5 Entrega

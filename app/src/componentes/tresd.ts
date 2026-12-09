@@ -236,7 +236,8 @@ export function proyectar(q: P3, grados: number, elevacion = 0): P3 {
   // Cámara un poco desde arriba: lo cercano baja y se ve la espalda/los hombros desde arriba.
   const e = (elevacion * Math.PI) / 180;
   const CENTRO = 140;
-  return [100 + x, CENTRO + (q[1] - CENTRO) * Math.cos(e) + z * Math.sin(e), z];
+  // Profundidad con la cámara elevada: lo más alto (y menor) también queda más cerca de quien mira.
+  return [100 + x, CENTRO + (q[1] - CENTRO) * Math.cos(e) + z * Math.sin(e), z * Math.cos(e) - (q[1] - CENTRO) * Math.sin(e)];
 }
 
 /**

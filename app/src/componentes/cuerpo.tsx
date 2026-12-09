@@ -124,6 +124,23 @@ export function Cuerpo({ q, grados, elev, primarios, secundarios, intensidad = 1
       });
     };
     seg('brazo', hom, cod, 4.8, 3.9);
+    // Hombro: tapa redonda que va siempre sobre la esquina del torso (salvo el hombro del lado lejano),
+    // así el brazo sale del hombro y el torso no lo tapa (se notaba desde arriba en las aperturas).
+    {
+      const centro = entre(hom, cod, 0.12);
+      const profTronco = piezas.find((x) => x.id === 'tronco')!.prof;
+      piezas.push({
+        // Solo casi de perfil el hombro del lado lejano queda detrás del torso; de frente o en diagonal
+        // ligera ambos hombros van encima (si no, a media repetición brinca de encima a debajo).
+        id: 'hombro' + n, prof: lejana === n && Math.abs(Math.sin(t)) > 0.7 ? prof(hom) : Math.max(prof(hom), profTronco + 0.05),
+        nodo: (
+          <g>
+            <circle cx={xy(centro)[0]} cy={xy(centro)[1]} r="6.4" fill={BORDE} />
+            <circle cx={xy(centro)[0]} cy={xy(centro)[1]} r="4.8" fill={color} />
+          </g>
+        ),
+      });
+    }
     // Mano: un poco más allá de la muñeca, en la dirección del antebrazo.
     const dirMano = unit(menos(man, cod));
     const puno = mas(man, por(dirMano, 2.5));
@@ -152,7 +169,7 @@ export function Cuerpo({ q, grados, elev, primarios, secundarios, intensidad = 1
       parches.push({ padre: padre + n, musculo, a, b, r1, r2, normal });
 
     for (const [m, d] of [['deltoide-frontal', adelante], ['deltoide-lateral', fuera], ['deltoide-posterior', por(adelante, -1)]] as const) {
-      p('brazo', m, sobre(hom, d, 3), sobre(entre(hom, cod, 0.3), d, 2.4), 5, 3.6, d);
+      p('hombro', m, sobre(hom, d, 3), sobre(entre(hom, cod, 0.3), d, 2.4), 5, 3.6, d);
     }
     p('brazo', 'biceps', sobre(entre(hom, cod, 0.3), ladoBiceps, 1.8), sobre(entre(hom, cod, 0.85), ladoBiceps, 1.6), 3.3, 2.8, ladoBiceps);
     p('brazo', 'triceps', sobre(entre(hom, cod, 0.25), ladoBiceps, -1.8), sobre(entre(hom, cod, 0.85), ladoBiceps, -1.6), 3.3, 2.8, por(ladoBiceps, -1));

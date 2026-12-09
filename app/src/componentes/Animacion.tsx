@@ -435,6 +435,7 @@ function Vista3D({ ejercicio, anim, fase, grados, elevacion, nota, className }: 
       const [bx, by] = p3(ancla2);
       implementos.push(<circle key="polea2" cx={bx} cy={by} r="5" fill="#71717a" />);
       implementos.push(<line key="cable2" x1={bx} y1={by} x2={p3(q.man2)[0]} y2={p3(q.man2)[1]} stroke="#a1a1aa" strokeWidth="1.5" strokeDasharray="3 2" />);
+      implementos.push(<circle key="agarre2" cx={p3(q.man2)[0]} cy={p3(q.man2)[1]} r="4" fill={COLOR_IMPLEMENTO} />);
     }
     if (anim.barraEntreManos || unManeral) {
       const extra = /ancho/i.test(ejercicio.nombre) || anim.barraEntreManos ? 8 : /face/i.test(ejercicio.id) ? -6 : 3;
