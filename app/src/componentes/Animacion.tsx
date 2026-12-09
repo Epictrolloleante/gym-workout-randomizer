@@ -310,6 +310,9 @@ function Nota({ texto }: { texto?: string }) {
 const CADENA_1: Articulacion[] = ['hom', 'cod', 'man', 'cad', 'rod', 'tob', 'pie'];
 const CADENA_2: Articulacion[] = ['hom2', 'cod2', 'man2', 'cad2', 'rod2', 'tob2', 'pie2'];
 
+/** Ejercicios a una mano: el otro brazo queda libre. */
+const esUnaMano = (e: Ejercicio) => /unilateral|una mano/i.test(e.id + ' ' + e.nombre);
+
 /** Poses 3D de la animación (hechas a mano o convertidas del dibujo 2D). */
 function poses3D(ejercicio: Ejercicio, anim: Anim): [Pose3, Pose3] {
   if (anim.tresD) return [anim.tresD.a, anim.tresD.b];
@@ -323,7 +326,19 @@ function poses3D(ejercicio: Ejercicio, anim: Anim): [Pose3, Pose3] {
     };
     return [hombros(a), hombros(b)];
   }
-  if (!frente && (implemento(ejercicio, !!anim.polea) === 'barra' || anim.barraEntreManos)) {
+  const imp = implemento(ejercicio, !!anim.polea);
+  if (!frente && imp === 'polea' && !anim.polea2 && !anim.poleaEn && !anim.barraEntreManos && !esUnaMano(ejercicio)) {
+    // Polea con un solo maneral (remo, jalón de lado…): brazos al frente hacia el maneral, no abiertos.
+    // Agarre en V = manos juntas y codos pegados; agarre ancho = manos a la anchura de la barra.
+    // Face pull: la cuerda se abre a los lados de la cara con los codos altos y abiertos.
+    const ancho = /ancho/i.test(ejercicio.nombre);
+    const face = /face/i.test(ejercicio.id);
+    const m = face ? 20 : ancho ? 26 : 5;
+    const c = face ? 44 : ancho ? 32 : 17;
+    const juntas = (p: Pose3): Pose3 => ({ ...p, man: [-m, p.man[1], p.man[2]], man2: [m, p.man2[1], p.man2[2]], cod: [-c, p.cod[1], p.cod[2]], cod2: [c, p.cod2[1], p.cod2[2]] });
+    return [juntas(a), juntas(b)];
+  }
+  if (!frente && (imp === 'barra' || anim.barraEntreManos)) {
     // Con barra las manos van al ancho de hombros (el dibujo de lado no dice qué tan abiertas).
     const ancho = (p: Pose3): Pose3 => ({ ...p, man: [-24, p.man[1], p.man[2]], man2: [24, p.man2[1], p.man2[2]], cod: [-26, p.cod[1], p.cod[2]], cod2: [26, p.cod2[1], p.cod2[2]] });
     return [ancho(a), ancho(b)];
@@ -394,8 +409,15 @@ function Vista3D({ ejercicio, anim, fase, grados, elevacion, nota, className }: 
   }
   if (imp === 'polea' && anim.polea) {
     const ancla = punto3D(anim.polea, frente);
-    const destino = anim.poleaEn === 'manos' ? medio(q.man, q.man2) : anim.poleaEn === 'tob2' ? q.tob2 : q.man;
+    const unManeral = !anim.poleaEn && !frente && !esUnaMano(ejercicio);
+    const destino = anim.poleaEn === 'manos' || unManeral ? medio(q.man, q.man2) : anim.poleaEn === 'tob2' ? q.tob2 : q.man;
     const [ax, ay] = p3(ancla);
+    // Torre de la polea (si no está arriba de la cabeza): poste gris del piso hasta arriba, detrás del ancla.
+    if (ancla[1] > 20) {
+      const poste: P3 = [ancla[0], 0, ancla[2] + (frente ? -8 : 8)];
+      mueble.push(segmento([poste[0], 24, poste[2]], [poste[0], 188, poste[2]], '#52525b', 9, 'torre'));
+      mueble.push(segmento(poste.map((v, i) => (i === 1 ? ancla[1] : v)) as P3, ancla, '#52525b', 4, 'brazo-polea'));
+    }
     implementos.push(<circle key="polea" cx={ax} cy={ay} r="5" fill="#71717a" />);
     implementos.push(<line key="cable" x1={ax} y1={ay} x2={p3(destino)[0]} y2={p3(destino)[1]} stroke="#a1a1aa" strokeWidth="1.5" strokeDasharray="3 2" />);
     if (anim.polea2) {
@@ -404,7 +426,10 @@ function Vista3D({ ejercicio, anim, fase, grados, elevacion, nota, className }: 
       implementos.push(<circle key="polea2" cx={bx} cy={by} r="5" fill="#71717a" />);
       implementos.push(<line key="cable2" x1={bx} y1={by} x2={p3(q.man2)[0]} y2={p3(q.man2)[1]} stroke="#a1a1aa" strokeWidth="1.5" strokeDasharray="3 2" />);
     }
-    if (anim.barraEntreManos) implementos.push(segmento(mas(q.man, [-8, 0, 0]), mas(q.man2, [8, 0, 0]), '#ef4444', 5, 'barra-polea'));
+    if (anim.barraEntreManos || unManeral) {
+      const extra = /ancho/i.test(ejercicio.nombre) || anim.barraEntreManos ? 8 : /face/i.test(ejercicio.id) ? -6 : 3;
+      implementos.push(segmento(mas(q.man, [-extra, 0, 0]), mas(q.man2, [extra, 0, 0]), '#ef4444', 5, 'barra-polea'));
+    }
     else implementos.push(<circle key="agarre" cx={p3(destino)[0]} cy={p3(destino)[1]} r="4" fill="#ef4444" />);
   }
   if (imp === 'maquina') {

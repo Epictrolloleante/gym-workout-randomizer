@@ -196,7 +196,7 @@ export const ANIMACIONES: Record<Patron, Animacion> = {
   },
   remo: {
     escena: 'asiento', polea: [178, 92],
-    a: { cab: [94, 58], hom: [96, 78], cod: [112, 80], man: [128, 82], cad: [90, 132], rod: [130, 128], tob: [150, 160], pie: [156, 150] },
+    a: { cab: [96, 58], hom: [98, 78], cod: [124, 82], man: [150, 86], cad: [90, 132], rod: [130, 128], tob: [150, 160], pie: [156, 150] },
     b: { cab: [90, 58], hom: [92, 78], cod: [72, 92], man: [98, 96], cad: [90, 132], rod: [130, 128], tob: [150, 160], pie: [156, 150] },
   },
   'remo-inclinado': {
