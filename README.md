@@ -48,7 +48,7 @@ Para abrirla en el celular dentro de la misma red: `npm run dev -- --host` y ent
 ## Publicación
 
 Cada push a `main` corre las pruebas y publica la app en GitHub Pages (`.github/workflows/pages.yml`):
-**https://epictrolloleante.github.io/gym-app/** → en el celular: menú del navegador → *Agregar a pantalla de inicio*.
+**https://epictrolloleante.github.io/gym-workout-randomizer/** → en el celular: menú del navegador → *Agregar a pantalla de inicio*.
 
 ## Privacidad
 
