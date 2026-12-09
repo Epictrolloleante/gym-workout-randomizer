@@ -19,6 +19,11 @@ const HUESOS_LEJOS: [Articulacion, Articulacion][] = [
   ['hom2', 'cod2'], ['cod2', 'man2'], ['cad2', 'rod2'], ['rod2', 'tob2'], ['tob2', 'pie2'],
 ];
 
+const PIERNAS: [Articulacion, Articulacion][] = [
+  ['cad', 'rod'], ['rod', 'tob'], ['tob', 'pie'], ['cad2', 'rod2'], ['rod2', 'tob2'], ['tob2', 'pie2'],
+];
+const esPierna = (x: Articulacion, y: Articulacion) => PIERNAS.some(([a, b]) => a === x && b === y);
+
 /** Completa el lado lejano copiando el visible con un desfase (vista lateral) o tal cual (vista frontal). */
 function completar(p: Pose, frente: boolean): Required<Pose> {
   const d = frente ? 0 : 1;
@@ -84,6 +89,16 @@ function EscenaSvg({ escena }: { escena: Escena }) {
           <rect x="70" y="156" width="8" height="32" stroke="none" />
           <line x1="124" y1="152" x2="174" y2="50" strokeWidth="4" opacity="0.7" />
           <rect x="140" y="120" width="8" height="68" stroke="none" opacity="0.7" />
+        </g>
+      );
+    case 'banco-declinado':
+      return (
+        <g fill={c}>
+          <path d="M26 166 L130 124 L134 132 L30 174z" />
+          <rect x="40" y="170" width="6" height="19" />
+          <rect x="118" y="132" width="6" height="57" />
+          <circle cx="150" cy="134" r="6" />
+          <rect x="128" y="126" width="22" height="5" rx="2" />
         </g>
       );
     case 'barra-dominadas':
@@ -165,6 +180,12 @@ export function Animacion({ ejercicio, activa = true, className }: { ejercicio: 
         <g>
           <line x1={anim.palanca[0]} y1={anim.palanca[1]} x2={p.man[0]} y2={p.man[1]} stroke="#71717a" strokeWidth="7" strokeLinecap="round" />
           <circle cx={anim.palanca[0]} cy={anim.palanca[1]} r="6" fill="#52525b" />
+          {anim.palanca2 && (
+            <>
+              <line x1={anim.palanca2[0]} y1={anim.palanca2[1]} x2={p.man2[0]} y2={p.man2[1]} stroke="#71717a" strokeWidth="7" strokeLinecap="round" />
+              <circle cx={anim.palanca2[0]} cy={anim.palanca2[1]} r="6" fill="#52525b" />
+            </>
+          )}
         </g>
       )}
       {imp === 'polea' && anim.polea && (
@@ -187,14 +208,19 @@ export function Animacion({ ejercicio, activa = true, className }: { ejercicio: 
           <line x1={p.man[0] - 8} y1={p.man[1]} x2={p.man2[0] + 8} y2={p.man2[1]} stroke="#ef4444" strokeWidth="5" strokeLinecap="round" />
         </g>
       )}
+      {anim.piernasAtras && (
+        <g stroke="#9ca3af" strokeWidth="8" strokeLinecap="round">
+          {PIERNAS.map(([x, y]) => <line key={x + y} x1={p[x][0]} y1={p[x][1]} x2={p[y][0]} y2={p[y][1]} />)}
+        </g>
+      )}
       {frente && (
         <polygon points={[p.hom, p.hom2, p.cad2, p.cad].map((q) => q.join(',')).join(' ')} fill="#e4e4e7" stroke="#e4e4e7" strokeWidth="6" strokeLinejoin="round" />
       )}
       <g stroke={frente ? '#e4e4e7' : '#9ca3af'} strokeWidth={frente ? 8 : 7} strokeLinecap="round">
-        {HUESOS_LEJOS.map(([x, y]) => <line key={x + y} x1={p[x][0]} y1={p[x][1]} x2={p[y][0]} y2={p[y][1]} />)}
+        {HUESOS_LEJOS.filter(([x, y]) => !anim.piernasAtras || !esPierna(x, y)).map(([x, y]) => <line key={x + y} x1={p[x][0]} y1={p[x][1]} x2={p[y][0]} y2={p[y][1]} />)}
       </g>
       <g stroke="#e4e4e7" strokeWidth="8" strokeLinecap="round">
-        {HUESOS.map(([x, y]) => <line key={x + y} x1={p[x][0]} y1={p[x][1]} x2={p[y][0]} y2={p[y][1]} />)}
+        {HUESOS.filter(([x, y]) => !anim.piernasAtras || !esPierna(x, y)).map(([x, y]) => <line key={x + y} x1={p[x][0]} y1={p[x][1]} x2={p[y][0]} y2={p[y][1]} />)}
       </g>
       <g stroke="#18181b" strokeWidth="12" strokeLinecap="round">
         {BRAZO.map(([x, y]) => <line key={x + y} x1={p[x][0]} y1={p[x][1]} x2={p[y][0]} y2={p[y][1]} />)}
@@ -230,7 +256,10 @@ export function Animacion({ ejercicio, activa = true, className }: { ejercicio: 
         </g>
       )}
       {imp === 'maquina' && !['ext-rodilla', 'curl-femoral', 'curl-femoral-acostado', 'pantorrilla', 'prensa', 'pantorrilla-prensa', 'dominada'].includes(ejercicio.patron) && (
-        <rect x={p.man[0] - 7} y={p.man[1] - 3} width="14" height="6" rx="3" fill="#ef4444" />
+        <g fill="#ef4444">
+          <rect x={p.man[0] - 7} y={p.man[1] - 3} width="14" height="6" rx="3" />
+          {anim.palanca2 && <rect x={p.man2[0] - 7} y={p.man2[1] - 3} width="14" height="6" rx="3" />}
+        </g>
       )}
       {imp === 'mancuerna' && !anim.mancuernaVertical && (
         <g fill="#ef4444">

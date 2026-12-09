@@ -126,7 +126,7 @@ Campos por ejercicio: `id`, `nombre`, `subgrupo`, `angulo`, `tipo` (compuesto/ac
 | Elevación lateral en polea | hombro-lateral | aislamiento | poleas |
 | Peck deck invertido | deltoide-posterior | aislamiento | peck deck invertido |
 | Face pull en polea | deltoide-posterior | aislamiento | poleas |
-| Pájaros con mancuernas | deltoide-posterior | aislamiento | mancuernas |
+| Elevación posterior inclinado (pájaros) | deltoide-posterior | aislamiento | mancuernas |
 
 ### Brazo
 | Ejercicio | Subgrupo | Ángulo | Equipo |

@@ -12,7 +12,7 @@ export type Articulacion =
 export type Punto = [number, number];
 export type Pose = Partial<Record<Articulacion, Punto>> & Record<'cab' | 'hom' | 'cod' | 'man' | 'cad' | 'rod' | 'tob' | 'pie', Punto>;
 
-export type Escena = 'tapete' | 'ninguna' | 'asiento' | 'banco' | 'banco-inclinado' | 'banco-hip' | 'paralelas' | 'escalon' | 'silla-romana' | 'asiento-fondos' | 'predicador' | 'banco-bajo' | 'banco-arana' | 'maquina-abdomen' | 'banco-frente' | 'maquina-frente' | 'prensa' | 'respaldo-frente' | 'barra-dominadas';
+export type Escena = 'tapete' | 'ninguna' | 'asiento' | 'banco' | 'banco-inclinado' | 'banco-hip' | 'paralelas' | 'escalon' | 'silla-romana' | 'asiento-fondos' | 'predicador' | 'banco-bajo' | 'banco-arana' | 'maquina-abdomen' | 'banco-frente' | 'maquina-frente' | 'prensa' | 'respaldo-frente' | 'barra-dominadas' | 'banco-declinado';
 
 export interface Animacion {
   a: Pose;
@@ -28,6 +28,10 @@ export interface Animacion {
   barraEntreManos?: boolean;
   /** Mancuernas paradas (agarre neutro / martillo). */
   mancuernaVertical?: boolean;
+  /** Vista de frente inclinado: las piernas quedan detrás del torso (se dibujan primero, en gris). */
+  piernasAtras?: boolean;
+  /** Segundo brazo de máquina para la otra mano (máquinas con dos palancas). */
+  palanca2?: Punto;
   /** Vista de frente (las extremidades del otro lado se separan). */
   frente?: boolean;
   /** Con barra, la barra va sobre los hombros (zancada, pantorrilla). */
@@ -146,6 +150,12 @@ export const ANIMACIONES: Record<Patron, Animacion> = {
     a: { cab: [38, 140], hom: [56, 146], cod: [50, 166], man: [58, 138], cad: [110, 148], rod: [146, 150], tob: [150, 184], pie: [162, 188] },
     b: { cab: [38, 140], hom: [56, 146], cod: [57, 118], man: [58, 90], cad: [110, 148], rod: [146, 150], tob: [150, 184], pie: [162, 188] },
   },
+  'press-declinado': {
+    // Banco declinado (cabeza abajo, pies enganchados arriba): la barra baja al pecho bajo y sube vertical.
+    escena: 'banco-declinado', palanca: [24, 96],
+    a: { cab: [36, 154], hom: [54, 150], cod: [46, 166], man: [64, 140], cad: [102, 130], rod: [130, 112], tob: [150, 126], pie: [158, 120] },
+    b: { cab: [36, 154], hom: [54, 150], cod: [60, 122], man: [64, 94], cad: [102, 130], rod: [130, 112], tob: [150, 126], pie: [158, 120] },
+  },
   'press-inclinado': {
     escena: 'banco-inclinado', palanca: [28, 36],
     a: { cab: [58, 104], hom: [70, 118], cod: [64, 140], man: [76, 116], cad: [110, 150], rod: [146, 150], tob: [150, 184], pie: [162, 188] },
@@ -205,11 +215,18 @@ export const ANIMACIONES: Record<Patron, Animacion> = {
     b: con(FRENTE_SENTADO, { cod: [60, 96], man: [66, 70], cod2: [140, 96], man2: [134, 70] }),
   },
   'jalon-maquina': {
-    // Máquina articulada: sin cable; los brazos de la máquina giran desde un pivote atrás y arriba.
-    escena: 'asiento', palanca: [52, 10],
-    a: con(SENTADO, { cod: [104, 50], man: [106, 22] }),
-    b: con(SENTADO, { cab: [98, 58], cod: [86, 98], man: [100, 76] }),
+    // Jalón articulado de frente: cada mano toma un brazo de la máquina que gira desde arriba a los lados.
+    escena: 'banco-frente', frente: true, palanca: [24, 14], palanca2: [176, 14],
+    a: con(FRENTE_SENTADO, { cod: [66, 60], man: [58, 36], cod2: [134, 60], man2: [142, 36] }),
+    b: con(FRENTE_SENTADO, { cod: [60, 96], man: [66, 70], cod2: [140, 96], man2: [134, 70] }),
   },
+  'jalon-cerrado': {
+    // Agarre cerrado de frente: manos juntas en la barra corta; los codos bajan por delante del cuerpo.
+    escena: 'banco-frente', frente: true, polea: [100, 0], poleaEn: 'manos', barraEntreManos: true,
+    a: con(FRENTE_SENTADO, { cod: [84, 66], man: [92, 42], cod2: [116, 66], man2: [108, 42] }),
+    b: con(FRENTE_SENTADO, { cod: [66, 100], man: [88, 76], cod2: [134, 100], man2: [112, 76] }),
+  },
+
   dominada: {
     // Máquina de dominadas asistidas, de frente: barra ancha arriba (como la del jalón) y de rodillas
     // en un cojín que corre por un riel y empuja hacia arriba. El cuerpo sube hasta pasar la barbilla.
@@ -341,14 +358,15 @@ export const ANIMACIONES: Record<Patron, Animacion> = {
     b: con(FRENTE_PARADO, { cod: [60, 54], man: [36, 56], cod2: [118, 80], man2: [126, 70] }),
   },
   pajaros: {
-    // De frente e inclinado ~90°: la cadera queda atrás (más arriba en el dibujo), la cabeza abajo
-    // entre los hombros y los brazos cuelgan; se abren como alas hasta la altura de la espalda.
-    escena: 'ninguna', frente: true, mancuernaVertical: true,
-    a: { cab: [100, 104], hom: [82, 86], hom2: [118, 86], cod: [80, 112], man: [82, 138], cod2: [120, 112], man2: [118, 138],
-      cad: [94, 70], cad2: [106, 70], rod: [78, 128], rod2: [122, 128], tob: [84, 184], tob2: [116, 184], pie: [76, 188], pie2: [124, 188] },
-    b: { cab: [100, 104], hom: [82, 86], hom2: [118, 86], cod: [58, 92], man: [34, 98], cod2: [142, 92], man2: [166, 98],
-      cad: [94, 70], cad2: [106, 70], rod: [78, 128], rod2: [122, 128], tob: [84, 184], tob2: [116, 184], pie: [76, 188], pie2: [124, 188] },
+    // De frente e inclinado ~90°: la cadera queda atrás (arriba en el dibujo) y las piernas detrás del
+    // torso; la cabeza cuelga entre los hombros. Los brazos se abren como alas.
+    escena: 'ninguna', frente: true, mancuernaVertical: true, piernasAtras: true,
+    a: { cab: [100, 104], hom: [82, 90], hom2: [118, 90], cod: [80, 116], man: [82, 142], cod2: [120, 116], man2: [118, 142],
+      cad: [90, 66], cad2: [110, 66], rod: [84, 128], rod2: [116, 128], tob: [88, 184], tob2: [112, 184], pie: [80, 188], pie2: [120, 188] },
+    b: { cab: [100, 104], hom: [82, 90], hom2: [118, 90], cod: [58, 96], man: [34, 102], cod2: [142, 96], man2: [166, 102],
+      cad: [90, 66], cad2: [110, 66], rod: [84, 128], rod2: [116, 128], tob: [88, 184], tob2: [112, 184], pie: [80, 188], pie2: [120, 188] },
   },
+
 
   'pajaros-maquina': {
     // Peck deck invertido: sentado con el pecho contra el cojín; brazos al frente que se abren hacia atrás.
@@ -383,6 +401,12 @@ export const ANIMACIONES: Record<Patron, Animacion> = {
     escena: 'ninguna',
     a: con(ACOSTADO, { cod: [54, 154], man: [42, 162] }),
     b: con(ACOSTADO, { cab: [64, 136], hom: [76, 150], cod: [72, 130], man: [62, 140] }),
+  },
+  'crunch-declinado': {
+    // Banco declinado: cabeza abajo, pies enganchados en el rodillo de arriba. Sube el torso hacia las rodillas.
+    escena: 'banco-declinado',
+    a: { cab: [36, 156], hom: [52, 152], cod: [64, 140], man: [58, 148], cad: [102, 132], rod: [130, 112], tob: [150, 126], pie: [158, 120] },
+    b: { cab: [62, 104], hom: [70, 122], cod: [84, 110], man: [76, 116], cad: [102, 132], rod: [130, 112], tob: [150, 126], pie: [158, 120] },
   },
   'crunch-maquina': {
     // Sentado en la máquina, manijas sobre los hombros: enrolla el torso hacia adelante.

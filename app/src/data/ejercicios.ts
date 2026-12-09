@@ -74,7 +74,7 @@ export const EJERCICIOS: Ejercicio[] = [
     ['pecho'], ['triceps', 'deltoide-frontal'], ['+Codos a 45°', '+Baja hasta estirar', '-No choques las mancuernas']),
   e('press-maquina-reclinable', 'Press en máquina de pecho', 'pecho-plano', 'compuesto', ['pecho-reclinable'], 'press-horizontal',
     ['pecho'], ['triceps', 'deltoide-frontal'], ['+Respaldo plano', '+Escápulas juntas', '-No bloquees codos'], { notas: ['Respaldo plano', 'Respaldo plano'] }),
-  e('press-declinado', 'Press declinado con barra', 'pecho-plano', 'compuesto', ['banco-declinado'], 'press-horizontal',
+  e('press-declinado', 'Press declinado con barra', 'pecho-plano', 'compuesto', ['banco-declinado'], 'press-declinado',
     ['pecho'], ['triceps'], ['+Barra a la parte baja del pecho', '+Control al bajar', '-No rebotes']),
   e('fondos-pecho', 'Fondos para pecho', 'pecho-plano', 'accesorio', ['fondos', 'dominadas-asistidas'], 'fondos-pecho',
     ['pecho', 'triceps'], ['deltoide-frontal'], ['+Torso inclinado al frente', '+Baja a 90°', '-No te hundas de hombros']),
@@ -130,7 +130,7 @@ export const EJERCICIOS: Ejercicio[] = [
     ['deltoide-posterior'], ['espalda-media'], ['+Brazos casi rectos', '+Abre hacia atrás', '-No juntes escápulas de más'], { notas: ['Pecho al cojín', 'Abre hacia atrás'] }),
   e('face-pull', 'Face pull en polea', 'delt-posterior', 'aislamiento', ['polea'], 'face-pull',
     ['deltoide-posterior'], ['trapecio', 'espalda-media'], ['+Cuerda a la frente', '+Abre los codos', '-No te eches atrás']),
-  e('pajaros', 'Pájaros con mancuernas', 'delt-posterior', 'aislamiento', ['mancuernas'], 'pajaros',
+  e('pajaros', 'Elevación posterior inclinado (pájaros)', 'delt-posterior', 'aislamiento', ['mancuernas'], 'pajaros',
     ['deltoide-posterior'], ['espalda-media'], ['+Torso inclinado', '+Abre hacia los lados', '-No uses impulso'], { notas: ['Inclinado al frente', 'Abre como alas'] }),
 
   // ───────── BRAZO ─────────
@@ -172,7 +172,7 @@ export const EJERCICIOS: Ejercicio[] = [
   // ───────── ABDOMEN ─────────
   e('crunch-maquina', 'Crunch en máquina', 'abs-flexion', 'aislamiento', ['maquina-abdomen'], 'crunch-maquina',
     ['abdomen'], [], ['+Enrolla la columna', '+Exhala al cerrar', '-No jales con los brazos']),
-  e('crunch-banco', 'Crunch en banco declinado', 'abs-flexion', 'aislamiento', ['banco-abdomen'], 'crunch',
+  e('crunch-banco', 'Crunch en banco declinado', 'abs-flexion', 'aislamiento', ['banco-abdomen'], 'crunch-declinado',
     ['abdomen'], ['oblicuos'], ['+Sube enrollando', '+Baja lento', '-No jales la nuca']),
   e('crunch-polea', 'Crunch en polea de rodillas', 'abs-flexion', 'aislamiento', ['polea'], 'crunch-polea',
     ['abdomen'], [], ['+Codos a las rodillas', '+Cadera fija', '-No te sientes en los talones']),
@@ -240,7 +240,7 @@ export const EJERCICIOS: Ejercicio[] = [
     ['pecho'], [], ['+Poleas arriba', '+Junta las manos abajo', '-No encorves la espalda']),
 
   // Espalda
-  e('jalon-supino', 'Jalón con agarre cerrado supino', 'esp-vertical', 'compuesto', ['jalon-pecho'], 'jalon',
+  e('jalon-supino', 'Jalón con agarre cerrado supino', 'esp-vertical', 'compuesto', ['jalon-pecho'], 'jalon-cerrado',
     ['dorsal'], ['biceps'], ['+Palmas hacia ti', '+Barra al pecho', '-No te balancees'], { notas: ['Cerrado · palmas a ti', 'Cerrado · palmas a ti'] }),
   e('remo-polea-ancho', 'Remo en polea agarre ancho', 'esp-horizontal', 'compuesto', ['remo-polea'], 'remo',
     ['espalda-media', 'deltoide-posterior'], ['dorsal', 'biceps'], ['+Codos abiertos', '+Junta escápulas', '-No te eches atrás'], { notas: ['Agarre ancho', 'Codos abiertos'] }),
@@ -262,7 +262,7 @@ export const EJERCICIOS: Ejercicio[] = [
     ['deltoide-lateral'], [], ['+Polea baja del lado contrario', '+Sube controlado', '-No inclines el torso']),
   e('remo-menton-polea', 'Remo al mentón en polea', 'hombro-lateral', 'accesorio', ['polea'], 'remo-menton',
     ['deltoide-lateral', 'trapecio'], [], ['+Agarre abierto', '+Codos guían hacia arriba', '-No subas arriba del hombro'], { notas: ['Codos arriba', 'Baja controlado'] }),
-  e('pajaros-polea', 'Pájaros en polea cruzada', 'delt-posterior', 'aislamiento', ['polea'], 'pajaros-polea',
+  e('pajaros-polea', 'Elevación posterior en polea cruzada (pájaros)', 'delt-posterior', 'aislamiento', ['polea'], 'pajaros-polea',
     ['deltoide-posterior'], ['espalda-media'], ['+Cables cruzados', '+Abre hacia los lados', '-No jales con la espalda'], { notas: ['Cables cruzados', 'Abre hacia atrás'] }),
 
   // Brazo
