@@ -1,0 +1,105 @@
+# Plan maestro
+
+Leyenda: `[x]` hecho · `[~]` en progreso · `[ ]` pendiente
+
+Última actualización: 2026-12-08 (MVP Fase 1 funcionando en local)
+
+---
+
+## Fase 0 — Diseño y documentación
+
+- [x] Definir problema y objetivos (rutina repetitiva, bajar grasa conservando músculo) — 2026-12-08
+- [x] Definir concepto: rutina aleatoria **balanceada** por subgrupos — 2026-12-08
+- [x] Definir distribuciones intercambiables y rotación por secuencia — 2026-12-08
+- [x] Levantar inventario de equipo del gym — 2026-12-08
+- [x] Definir reglas de cardio (con alternativas si la caminadora está ocupada) — 2026-12-08
+- [x] Definir regla de abdomen (mínimo 1×/semana garantizado) — 2026-12-08
+- [x] Definir regla de duración similar entre días — 2026-12-08
+- [x] Definir alcance de nutrición y recetas con IA (fase posterior) — 2026-12-08
+- [x] Crear documentación inicial (`README`, `PLAN`, `docs/`) — 2026-12-08
+- [x] Definir experiencia visual/didáctica (`docs/08`) — 2026-12-08
+- [x] Resolver preguntas abiertas de arranque (ver `docs/decisiones.md`)
+  - [x] Duración: rango configurable (mín–máx) — 2026-12-08
+  - [x] Permiso para imágenes (free-exercise-db) y animaciones propias — 2026-12-08
+  - [~] Nombre de la app (provisional: "Gym Random")
+
+## Fase 1 — MVP: generador de rutinas
+
+### 1.1 Proyecto base
+- [x] Inicializar proyecto (Vite + React + TypeScript) — 2026-12-08
+- [x] Configurar PWA (manifest, service worker, ícono, modo offline) — 2026-12-08
+- [x] Configurar linter (oxlint) y estructura de carpetas — 2026-12-08
+- [x] Inicializar git — 2026-12-08
+
+### 1.2 Datos
+- [x] Definir tipos: `Ejercicio`, `Subgrupo`, `Plantilla`, `Distribucion`, `Sesion` — 2026-12-08
+- [x] Capturar catálogo de ejercicios con el equipo del gym (ver `docs/04`) — 2026-12-08
+- [x] Etiquetar cada ejercicio: subgrupo, ángulo, compuesto/aislamiento, equipo, tiempos — 2026-12-08
+- [ ] Asociar imágenes/animación a cada ejercicio
+- [x] Capturar plantillas por tipo de día (Torso, Pierna, Empuje, Jalón, Full Body, etc.) — 2026-12-08
+- [x] Capturar distribuciones (ver `docs/02`) — 2026-12-08
+
+### 1.3 Generador
+- [x] Selección por cupos de subgrupo — 2026-12-08
+- [x] Variedad de ángulos dentro del subgrupo — 2026-12-08
+- [x] Orden: compuestos → accesorios → aislamiento — 2026-12-08
+- [x] Regla de variedad de equipo — 2026-12-08
+- [x] Cálculo de duración y ajuste al rango configurado (mín–máx) — 2026-12-08
+- [x] Bloque de abdomen (según día y regla semanal) — 2026-12-08
+- [x] Bloque de cardio con alternativas — 2026-12-08
+- [x] Botón 🎲 por ejercicio respetando el subgrupo — 2026-12-08
+- [~] Vetar / marcar favorito (lógica lista, falta botón en la UI)
+- [x] Pruebas unitarias del generador (balance, duración, sin repetidos) — 2026-12-08
+
+### 1.4 Interfaz
+- [x] Pantalla "Hoy": qué toca según la rotación + opción de elegir otro día — 2026-12-08
+- [x] Pantalla de rutina generada (lista, tiempos, series/reps/descanso) — 2026-12-08
+- [x] Mapa muscular SVG (frente/espalda) con colores principal/secundario — 2026-12-08
+- [x] Animaciones SVG propias por patrón de movimiento — 2026-12-08
+- [x] Detalle de ejercicio: animación grande, mapa muscular, tips con ícono, texto solo en "ver más" — 2026-12-08
+- [x] Selector y cambio de distribución ("recomiéndame otra") — 2026-12-08
+- [x] Configuración: rango de duración, equipo disponible, cardio poco disponible — 2026-12-08
+- [x] Temporizador de descanso — 2026-12-08
+
+### 1.4b Mejoras visuales
+- [ ] Pulir silueta del mapa muscular
+- [ ] Integrar fotos de free-exercise-db (inicio/fin) donde existan
+- [ ] Escenas específicas por máquina (hack, prensa, remo con mancuerna inclinado)
+
+### 1.5 Entrega
+- [ ] Subir a GitHub (sin llaves ni datos personales)
+- [ ] Publicar con GitHub Pages para abrirla desde los celulares
+- [ ] Prueba real en el gym y lista de ajustes
+
+## Fase 2 — Registro, progreso y modo pareja
+
+- [ ] Perfiles: 2 usuarios
+- [ ] Registrar series (peso, reps) por usuario en la misma sesión
+- [ ] Historial por ejercicio
+- [ ] Sugerencia de progresión ("la vez pasada 4×10 con 20 kg → prueba 22.5")
+- [ ] Evitar ejercicios hechos en las últimas 2–3 sesiones del mismo tipo
+- [ ] Sugerencia de rotar distribución cada 4–6 semanas
+- [ ] Sincronización entre los dos celulares (Supabase o backend en VPS)
+- [ ] Respaldo/exportación de datos
+
+## Fase 3 — Nutrición
+
+- [x] Definir cálculo de porciones por persona (sexo, edad, estatura, peso) — 2026-12-08
+- [x] Evaluar acceso a IA sin API key (Proyecto de Claude vs. Console vs. Claude Code) — 2026-12-08
+- [ ] Interino: crear Proyecto "Recetas" en la app de Claude con perfiles e instrucciones
+- [ ] Crear cuenta de Claude Console con saldo prepagado y límite de gasto
+- [ ] Datos de perfil (sexo, edad, estatura, peso, actividad, peso meta)
+- [ ] Cálculo de calorías objetivo (déficit moderado) y proteína
+- [ ] Check diario: proteína, calorías, pasos
+- [ ] Registro semanal de peso y cintura + gráficas de tendencia
+- [ ] Backend en VPS para recetas con IA (la llave de API no va en el celular)
+- [ ] Recetas a partir de lista de ingredientes (texto)
+- [ ] Recetas a partir de foto del refri
+- [ ] Preferencias: no me gusta / alergias / comida mexicana / meal prep para 2
+
+## Fase 4 — Extras (ideas)
+
+- [ ] Retos semanales de pareja
+- [ ] Estilos de entrenamiento sorpresa (superseries, drop sets, EMOM, pirámides)
+- [ ] Estadísticas de volumen por músculo
+- [ ] Versión nativa (Expo) si la PWA se queda corta

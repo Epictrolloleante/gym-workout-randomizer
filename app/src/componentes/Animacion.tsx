@@ -1,0 +1,126 @@
+import { useEffect, useState } from 'react';
+import type { Ejercicio } from '../data/tipos';
+import { ANIMACIONES, type Articulacion, type Escena, type Pose, type Punto } from './poses';
+
+const PERIODO_MS = 2400;
+
+const HUESOS: [Articulacion, Articulacion][] = [
+  ['hom', 'cod'], ['cod', 'man'], ['hom', 'cad'], ['cad', 'rod'], ['rod', 'tob'], ['tob', 'pie'],
+];
+const HUESOS_LEJOS: [Articulacion, Articulacion][] = [
+  ['hom2', 'cod2'], ['cod2', 'man2'], ['cad2', 'rod2'], ['rod2', 'tob2'], ['tob2', 'pie2'],
+];
+
+/** Completa el lado lejano copiando el visible con un desfase (vista lateral) o tal cual (vista frontal). */
+function completar(p: Pose, frente: boolean): Required<Pose> {
+  const d = frente ? 0 : 1;
+  const off = (q: Punto): Punto => [q[0] + 4 * d, q[1] - 2 * d];
+  return {
+    ...p,
+    hom2: p.hom2 ?? off(p.hom),
+    cod2: p.cod2 ?? off(p.cod),
+    man2: p.man2 ?? off(p.man),
+    cad2: p.cad2 ?? off(p.cad),
+    rod2: p.rod2 ?? off(p.rod),
+    tob2: p.tob2 ?? off(p.tob),
+    pie2: p.pie2 ?? off(p.pie),
+  } as Required<Pose>;
+}
+
+function interpolar(a: Required<Pose>, b: Required<Pose>, t: number): Required<Pose> {
+  const r = {} as Required<Pose>;
+  for (const k of Object.keys(a) as Articulacion[]) {
+    r[k] = [a[k][0] + (b[k][0] - a[k][0]) * t, a[k][1] + (b[k][1] - a[k][1]) * t];
+  }
+  return r;
+}
+
+function useFase(activa: boolean): number {
+  const [t, setT] = useState(0);
+  useEffect(() => {
+    if (!activa) return;
+    let id = 0;
+    const inicio = performance.now();
+    const paso = (ahora: number) => {
+      const ciclo = ((ahora - inicio) % PERIODO_MS) / PERIODO_MS;
+      setT((1 - Math.cos(ciclo * 2 * Math.PI)) / 2); // va y vuelve suave
+      id = requestAnimationFrame(paso);
+    };
+    id = requestAnimationFrame(paso);
+    return () => cancelAnimationFrame(id);
+  }, [activa]);
+  return t;
+}
+
+function EscenaSvg({ escena }: { escena: Escena }) {
+  const c = '#52525b';
+  switch (escena) {
+    case 'asiento':
+      return <g fill={c}><rect x="66" y="136" width="58" height="8" rx="3" /><rect x="64" y="60" width="8" height="80" rx="3" /><rect x="92" y="144" width="6" height="44" /></g>;
+    case 'banco':
+      return <g fill={c}><rect x="28" y="152" width="104" height="8" rx="3" /><rect x="40" y="160" width="6" height="28" /><rect x="114" y="160" width="6" height="28" /></g>;
+    case 'banco-inclinado':
+      return <g fill={c}><path d="M48 104 L58 98 L116 150 L106 156z" /><rect x="100" y="152" width="24" height="8" rx="3" /><rect x="104" y="160" width="6" height="28" /></g>;
+    case 'banco-hip':
+      return <g fill={c}><rect x="18" y="130" width="50" height="8" rx="3" /><rect x="22" y="138" width="40" height="50" rx="2" opacity="0.6" /></g>;
+    case 'paralelas':
+      return <g fill={c}><rect x="84" y="106" width="34" height="6" rx="3" /><rect x="112" y="106" width="6" height="82" /></g>;
+    default:
+      return null;
+  }
+}
+
+type Implemento = 'barra' | 'mancuerna' | 'polea' | 'maquina';
+
+function implemento(ej: Ejercicio, tienePolea: boolean): Implemento {
+  const q = ej.equipo[0];
+  if (q === 'polea' && tienePolea) return 'polea';
+  if (q === 'mancuernas') return 'mancuerna';
+  if (['rack', 'smith', 'banco-plano', 'banco-inclinado', 'banco-declinado'].includes(q)) return 'barra';
+  return 'maquina';
+}
+
+export function Animacion({ ejercicio, activa = true, className }: { ejercicio: Ejercicio; activa?: boolean; className?: string }) {
+  const anim = ANIMACIONES[ejercicio.patron];
+  const t = useFase(activa);
+  const frente = !!anim.frente;
+  const p = interpolar(completar(anim.a, frente), completar(anim.b, frente), activa ? t : 0.5);
+  const imp = implemento(ejercicio, !!anim.polea);
+  const enganche = p[anim.poleaEn ?? 'man'];
+
+  return (
+    <svg viewBox="0 0 200 200" className={className} role="img" aria-label={`Animación: ${ejercicio.nombre}`}>
+      <line x1="0" y1="189" x2="200" y2="189" stroke="#3f3f46" strokeWidth="2" />
+      <EscenaSvg escena={anim.escena} />
+      {imp === 'polea' && anim.polea && (
+        <g>
+          <circle cx={anim.polea[0]} cy={anim.polea[1]} r="5" fill="#71717a" />
+          <line x1={anim.polea[0]} y1={anim.polea[1]} x2={enganche[0]} y2={enganche[1]} stroke="#a1a1aa" strokeWidth="1.5" strokeDasharray="3 2" />
+        </g>
+      )}
+      <g stroke="#71717a" strokeWidth="7" strokeLinecap="round">
+        {HUESOS_LEJOS.map(([x, y]) => <line key={x + y} x1={p[x][0]} y1={p[x][1]} x2={p[y][0]} y2={p[y][1]} />)}
+      </g>
+      <g stroke="#e4e4e7" strokeWidth="8" strokeLinecap="round">
+        {HUESOS.map(([x, y]) => <line key={x + y} x1={p[x][0]} y1={p[x][1]} x2={p[y][0]} y2={p[y][1]} />)}
+      </g>
+      <line x1={p.cab[0]} y1={p.cab[1]} x2={p.hom[0]} y2={p.hom[1]} stroke="#e4e4e7" strokeWidth="6" strokeLinecap="round" />
+      <circle cx={p.cab[0]} cy={p.cab[1]} r="11" fill="#e4e4e7" />
+      {imp === 'barra' && (
+        <g>
+          <circle cx={p.man[0]} cy={p.man[1]} r="13" fill="none" stroke="#ef4444" strokeWidth="4" />
+          <circle cx={p.man[0]} cy={p.man[1]} r="3" fill="#ef4444" />
+        </g>
+      )}
+      {imp === 'mancuerna' && (
+        <g fill="#ef4444">
+          <rect x={p.man[0] - 9} y={p.man[1] - 4} width="18" height="8" rx="3" />
+          {frente && <rect x={p.man2[0] - 9} y={p.man2[1] - 4} width="18" height="8" rx="3" />}
+        </g>
+      )}
+      {(ejercicio.patron === 'ext-rodilla' || ejercicio.patron === 'curl-femoral') && (
+        <circle cx={p.tob[0]} cy={p.tob[1]} r="6" fill="#ef4444" />
+      )}
+    </svg>
+  );
+}

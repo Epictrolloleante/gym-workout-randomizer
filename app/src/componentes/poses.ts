@@ -1,0 +1,213 @@
+import type { Patron } from '../data/tipos';
+
+/**
+ * Esqueleto 2D en un lienzo de 200×200 (piso en y=188).
+ * Articulaciones del lado visible; las terminadas en "2" son del lado lejano
+ * (si no se definen, se copian del lado visible con un pequeño desfase).
+ */
+export type Articulacion =
+  | 'cab' | 'hom' | 'cod' | 'man' | 'cad' | 'rod' | 'tob' | 'pie'
+  | 'hom2' | 'cod2' | 'man2' | 'cad2' | 'rod2' | 'tob2' | 'pie2';
+
+export type Punto = [number, number];
+export type Pose = Partial<Record<Articulacion, Punto>> & Record<'cab' | 'hom' | 'cod' | 'man' | 'cad' | 'rod' | 'tob' | 'pie', Punto>;
+
+export type Escena = 'ninguna' | 'asiento' | 'banco' | 'banco-inclinado' | 'banco-hip' | 'paralelas';
+
+export interface Animacion {
+  a: Pose;
+  b: Pose;
+  escena: Escena;
+  /** Punto de anclaje si se usa polea. */
+  polea?: Punto;
+  /** La polea se engancha al tobillo en vez de la mano. */
+  poleaEn?: 'man' | 'tob2';
+  /** Vista de frente (las extremidades del otro lado se separan). */
+  frente?: boolean;
+}
+
+const PARADO: Pose = {
+  cab: [100, 32], hom: [100, 52], cod: [100, 80], man: [100, 106],
+  cad: [100, 106], rod: [100, 146], tob: [100, 184], pie: [113, 188],
+};
+
+const SENTADO: Pose = {
+  cab: [100, 58], hom: [100, 78], cod: [98, 104], man: [110, 124],
+  cad: [100, 132], rod: [136, 134], tob: [138, 172], pie: [150, 176],
+};
+
+const FRENTE_PARADO: Pose = {
+  cab: [100, 30], hom: [86, 52], hom2: [114, 52], cod: [84, 80], man: [84, 106], cod2: [116, 80], man2: [116, 106],
+  cad: [92, 106], cad2: [108, 106], rod: [92, 146], rod2: [108, 146], tob: [92, 184], tob2: [108, 184], pie: [84, 188], pie2: [116, 188],
+};
+
+const ACOSTADO: Pose = {
+  cab: [40, 172], hom: [58, 176], cod: [80, 182], man: [100, 182],
+  cad: [112, 178], rod: [140, 160], tob: [160, 182], pie: [170, 186],
+};
+
+const con = (base: Pose, cambios: Partial<Pose>): Pose => ({ ...base, ...cambios }) as Pose;
+
+const mover = (p: Pose, dx: number, dy: number): Pose =>
+  Object.fromEntries(Object.entries(p).map(([k, [x, y]]) => [k, [x + dx, y + dy]])) as Pose;
+
+const FRENTE_SENTADO: Pose = {
+  cab: [100, 54], hom: [86, 76], hom2: [114, 76], cod: [80, 100], man: [80, 124], cod2: [120, 100], man2: [120, 124],
+  cad: [92, 130], cad2: [108, 130], rod: [84, 146], rod2: [116, 146], tob: [82, 180], tob2: [118, 180], pie: [76, 186], pie2: [124, 186],
+};
+
+const PIERNAS_ABIERTAS = { rod: [64, 142], tob: [58, 180], pie: [52, 186], rod2: [136, 142], tob2: [142, 180], pie2: [148, 186] } as Partial<Pose>;
+
+const TORSO_INCLINADO = con(PARADO, {
+  cad: [80, 108], rod: [96, 146], hom: [128, 86], cab: [146, 78], cod: [128, 114], man: [128, 142],
+});
+
+export const ANIMACIONES: Record<Patron, Animacion> = {
+  sentadilla: {
+    escena: 'ninguna',
+    a: con(PARADO, { cod: [88, 64], man: [96, 52] }),
+    b: { cab: [104, 70], hom: [96, 90], cod: [84, 100], man: [94, 90], cad: [70, 138], rod: [108, 150], tob: [100, 184], pie: [113, 188] },
+  },
+  bisagra: {
+    escena: 'ninguna',
+    a: con(PARADO, { man: [102, 108] }),
+    b: TORSO_INCLINADO,
+  },
+  'hip-thrust': {
+    escena: 'banco-hip',
+    a: { cab: [42, 118], hom: [60, 128], cod: [74, 150], man: [98, 162], cad: [100, 168], rod: [136, 150], tob: [146, 184], pie: [158, 188] },
+    b: { cab: [42, 118], hom: [60, 128], cod: [80, 138], man: [102, 128], cad: [104, 132], rod: [136, 150], tob: [146, 184], pie: [158, 188] },
+  },
+  zancada: {
+    escena: 'ninguna',
+    a: { cab: [100, 32], hom: [100, 52], cod: [100, 80], man: [100, 106], cad: [100, 108], rod: [116, 145], tob: [124, 184], pie: [136, 188], rod2: [90, 145], tob2: [70, 180], pie2: [62, 188] },
+    b: { cab: [100, 60], hom: [100, 80], cod: [100, 108], man: [100, 134], cad: [100, 136], rod: [128, 140], tob: [126, 184], pie: [138, 188], rod2: [86, 172], tob2: [56, 178], pie2: [48, 188] },
+  },
+  'ext-rodilla': {
+    escena: 'asiento',
+    a: { cab: [74, 58], hom: [78, 78], cod: [86, 104], man: [100, 128], cad: [88, 132], rod: [124, 132], tob: [128, 168], pie: [138, 172] },
+    b: { cab: [74, 58], hom: [78, 78], cod: [86, 104], man: [100, 128], cad: [88, 132], rod: [124, 132], tob: [158, 124], pie: [164, 114] },
+  },
+  'curl-femoral': {
+    escena: 'asiento',
+    a: { cab: [74, 58], hom: [78, 78], cod: [86, 104], man: [100, 128], cad: [88, 132], rod: [124, 132], tob: [158, 124], pie: [164, 114] },
+    b: { cab: [74, 58], hom: [78, 78], cod: [86, 104], man: [100, 128], cad: [88, 132], rod: [124, 132], tob: [118, 164], pie: [128, 170] },
+  },
+  pantorrilla: {
+    escena: 'ninguna',
+    a: PARADO,
+    b: con(mover(PARADO, 0, -10), { pie: [113, 188], tob: [102, 176] }),
+  },
+  abduccion: { escena: 'ninguna', frente: true, a: FRENTE_SENTADO, b: con(FRENTE_SENTADO, PIERNAS_ABIERTAS) },
+  aduccion: { escena: 'ninguna', frente: true, a: con(FRENTE_SENTADO, PIERNAS_ABIERTAS), b: FRENTE_SENTADO },
+  'patada-gluteo': {
+    escena: 'ninguna', polea: [30, 186], poleaEn: 'tob2',
+    a: con(PARADO, { hom: [106, 54], cab: [112, 34], cod: [114, 72], man: [124, 86] }),
+    b: con(PARADO, { hom: [106, 54], cab: [112, 34], cod: [114, 72], man: [124, 86], rod2: [72, 132], tob2: [48, 150], pie2: [42, 160] }),
+  },
+  'press-horizontal': {
+    escena: 'banco',
+    a: { cab: [38, 140], hom: [56, 146], cod: [50, 166], man: [58, 138], cad: [110, 148], rod: [146, 150], tob: [150, 184], pie: [162, 188] },
+    b: { cab: [38, 140], hom: [56, 146], cod: [57, 118], man: [58, 90], cad: [110, 148], rod: [146, 150], tob: [150, 184], pie: [162, 188] },
+  },
+  'press-inclinado': {
+    escena: 'banco-inclinado',
+    a: { cab: [58, 104], hom: [70, 118], cod: [64, 140], man: [76, 116], cad: [110, 150], rod: [146, 150], tob: [150, 184], pie: [162, 188] },
+    b: { cab: [58, 104], hom: [70, 118], cod: [80, 92], man: [86, 66], cad: [110, 150], rod: [146, 150], tob: [150, 184], pie: [162, 188] },
+  },
+  'press-vertical': {
+    escena: 'asiento',
+    a: con(SENTADO, { cod: [96, 100], man: [102, 74] }),
+    b: con(SENTADO, { cod: [102, 50], man: [103, 22] }),
+  },
+  fondos: {
+    escena: 'paralelas',
+    a: { cab: [100, 38], hom: [100, 58], cod: [100, 84], man: [100, 108], cad: [100, 112], rod: [104, 142], tob: [86, 160], pie: [78, 160] },
+    b: { cab: [104, 62], hom: [100, 82], cod: [80, 96], man: [100, 108], cad: [96, 136], rod: [100, 162], tob: [80, 176], pie: [72, 176] },
+  },
+  remo: {
+    escena: 'asiento', polea: [178, 92],
+    a: { cab: [94, 58], hom: [96, 78], cod: [112, 80], man: [128, 82], cad: [90, 132], rod: [130, 128], tob: [150, 160], pie: [156, 150] },
+    b: { cab: [90, 58], hom: [92, 78], cod: [72, 92], man: [98, 96], cad: [90, 132], rod: [130, 128], tob: [150, 160], pie: [156, 150] },
+  },
+  jalon: {
+    escena: 'asiento', polea: [104, 0],
+    a: con(SENTADO, { cod: [104, 50], man: [106, 22] }),
+    b: con(SENTADO, { cab: [98, 58], cod: [86, 98], man: [100, 76] }),
+  },
+  pullover: {
+    escena: 'ninguna', polea: [196, 4],
+    a: con(PARADO, { cab: [112, 36], hom: [106, 56], cad: [96, 108], cod: [128, 38], man: [150, 24] }),
+    b: con(PARADO, { cab: [112, 36], hom: [106, 56], cad: [96, 108], cod: [122, 82], man: [116, 110] }),
+  },
+  curl: {
+    escena: 'ninguna',
+    a: PARADO,
+    b: con(PARADO, { man: [118, 64] }),
+  },
+  'ext-triceps-arriba': {
+    escena: 'ninguna',
+    a: con(mover(PARADO, 0, 10), { cod: [106, 34], man: [88, 50] }),
+    b: con(mover(PARADO, 0, 10), { cod: [106, 34], man: [108, 8] }),
+  },
+  pushdown: {
+    escena: 'ninguna', polea: [136, 0],
+    a: con(PARADO, { cab: [104, 32], hom: [102, 52], cod: [104, 80], man: [122, 64] }),
+    b: con(PARADO, { cab: [104, 32], hom: [102, 52], cod: [104, 80], man: [104, 108] }),
+  },
+  'elev-lateral': {
+    escena: 'ninguna', frente: true,
+    a: FRENTE_PARADO,
+    b: con(FRENTE_PARADO, { cod: [60, 54], man: [36, 56], cod2: [140, 54], man2: [164, 56] }),
+  },
+  pajaros: {
+    escena: 'ninguna', frente: true,
+    a: con(FRENTE_PARADO, { cab: [100, 56], hom: [86, 66], hom2: [114, 66], cod: [86, 94], man: [88, 120], cod2: [114, 94], man2: [112, 120] }),
+    b: con(FRENTE_PARADO, { cab: [100, 56], hom: [86, 66], hom2: [114, 66], cod: [60, 70], man: [36, 74], cod2: [140, 70], man2: [164, 74] }),
+  },
+  apertura: {
+    escena: 'ninguna', frente: true,
+    a: con(FRENTE_PARADO, { cod: [62, 60], man: [42, 70], cod2: [138, 60], man2: [158, 70] }),
+    b: con(FRENTE_PARADO, { cod: [86, 68], man: [98, 74], cod2: [114, 68], man2: [102, 74] }),
+  },
+  'curl-muneca': {
+    escena: 'asiento',
+    a: con(SENTADO, { cod: [112, 112], man: [136, 120] }),
+    b: con(SENTADO, { cod: [112, 112], man: [136, 104] }),
+  },
+  crunch: {
+    escena: 'ninguna',
+    a: con(ACOSTADO, { cod: [54, 154], man: [42, 162] }),
+    b: con(ACOSTADO, { cab: [64, 136], hom: [76, 150], cod: [72, 130], man: [62, 140] }),
+  },
+  'elev-piernas': {
+    escena: 'ninguna',
+    a: con(ACOSTADO, { rod: [146, 180], tob: [182, 180], pie: [188, 172] }),
+    b: con(ACOSTADO, { rod: [118, 146], tob: [138, 116], pie: [144, 108] }),
+  },
+  plancha: {
+    escena: 'ninguna',
+    a: { cab: [44, 140], hom: [56, 150], cod: [56, 178], man: [76, 180], cad: [110, 158], rod: [140, 168], tob: [172, 178], pie: [176, 188] },
+    b: { cab: [44, 139], hom: [56, 149], cod: [56, 178], man: [76, 180], cad: [110, 155], rod: [140, 167], tob: [172, 178], pie: [176, 188] },
+  },
+  'plancha-lateral': {
+    escena: 'ninguna',
+    a: { cab: [44, 138], hom: [56, 150], cod: [58, 180], man: [80, 182], cad: [110, 170], rod: [140, 176], tob: [172, 182], pie: [178, 188] },
+    b: { cab: [44, 136], hom: [56, 150], cod: [58, 180], man: [80, 182], cad: [110, 154], rod: [140, 166], tob: [172, 180], pie: [178, 188] },
+  },
+  'dead-bug': {
+    escena: 'ninguna',
+    a: con(ACOSTADO, { cod: [58, 150], man: [58, 124], rod: [112, 148], tob: [140, 148], pie: [148, 140], cod2: [62, 150], man2: [62, 124], rod2: [114, 148], tob2: [142, 148], pie2: [150, 140] }),
+    b: con(ACOSTADO, { cod: [34, 168], man: [12, 164], rod: [146, 170], tob: [180, 166], pie: [186, 158], cod2: [62, 150], man2: [62, 124], rod2: [114, 148], tob2: [142, 148], pie2: [150, 140] }),
+  },
+  pallof: {
+    escena: 'ninguna', polea: [8, 84],
+    a: con(PARADO, { cod: [94, 76], man: [110, 82] }),
+    b: con(PARADO, { cod: [118, 72], man: [142, 78] }),
+  },
+  lenador: {
+    escena: 'ninguna', frente: true, polea: [20, 0],
+    a: con(FRENTE_PARADO, { cod: [70, 36], man: [52, 18], cod2: [80, 40], man2: [58, 22] }),
+    b: con(FRENTE_PARADO, { cod: [122, 86], man: [140, 108], cod2: [118, 88], man2: [136, 110] }),
+  },
+};
