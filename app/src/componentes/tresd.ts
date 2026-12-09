@@ -287,8 +287,9 @@ export function aperturaCodo(p: Pose3, lado: 1 | 2): number {
   const v = res(p[c], p[h]);
   const vl = pp(v, uni(perpen(l0, n)));
   const vt = pp(v, t);
-  // Si el brazo va casi todo al frente (abrazo, final del cruce), la apertura lateral no aplica.
-  if (Math.hypot(vl, vt) < 0.5 * mag(v)) return 0;
+  // Solo cuenta si el brazo está mayormente en el plano del pecho (ahí es donde la apertura carga el
+  // hombro). Si va sobre todo al frente/arriba (final del press, abrazo del cruce), no aplica.
+  if (Math.hypot(vl, vt) < 0.7 * mag(v)) return 0;
   return (Math.atan2(Math.max(0, vl), vt) * 180) / Math.PI;
 }
 
@@ -357,4 +358,28 @@ function rot(v: P3, k: P3, grados: number): P3 {
   const s = Math.sin(t);
   const kxv: P3 = [k[1] * v[2] - k[2] * v[1], k[2] * v[0] - k[0] * v[2], k[0] * v[1] - k[1] * v[0]];
   return sum(sum(esc(v, c), esc(kxv, s)), esc(k, pp(k, v) * (1 - c)));
+}
+
+/**
+ * Press: en cada cuadro el codo se calcula apuntando siempre en la misma dirección (hacia afuera y
+ * hacia la cadera, a `grados` del torso), con la mano donde va. Es estable: no brinca entre cuadros.
+ */
+export function codoPress(p: Pose3, grados: number): Pose3 {
+  const r = { ...p };
+  const ang = (grados * Math.PI) / 180;
+  const t = uni(res(esc(sum(p.cad, p.cad2), 0.5), esc(sum(p.hom, p.hom2), 0.5)));
+  for (const [h, h2, c, m] of [['hom', 'hom2', 'cod', 'man'], ['hom2', 'hom', 'cod2', 'man2']] as const) {
+    const l = uni(perpen(res(p[h], p[h2]), t));
+    const L1 = mag(res(p[c], p[h]));
+    const L2 = mag(res(p[m], p[c]));
+    const lado = c === 'cod' ? 1 : 2;
+    // Brazo casi estirado (arriba del press): el codo ya no carga el hombro; solo se orienta igual.
+    const casiRecto = mag(res(p[m], p[h])) > 0.93 * (L1 + L2);
+    // Si el ancho del agarre suma apertura, se cierra la dirección grado a grado (sin bajar de 25°: el codo queda debajo de la mano, nunca hacia adentro).
+    for (let g = ang; g >= (25 * Math.PI) / 180; g -= Math.PI / 180) {
+      r[c] = resolver(p[h], p[m], L1, L2, sum(esc(l, Math.sin(g)), esc(t, Math.cos(g))));
+      if (casiRecto || aperturaCodo(r, lado) <= grados) break;
+    }
+  }
+  return r;
 }

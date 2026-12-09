@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Ejercicio } from '../data/tipos';
 import { ANIMACIONES, type Animacion as Anim, type Articulacion, type Escena, type Pose, type Punto } from './poses';
-import { animacion3D, barraVertical, codoSeguro, interpolar3, limitarCodos, proyectar, punto3D, type P3, type Pose3 } from './tresd';
+import { animacion3D, barraVertical, codoPress, codoSeguro, interpolar3, limitarCodos, proyectar, punto3D, type P3, type Pose3 } from './tresd';
 import { COLOR_IMPLEMENTO, Cuerpo } from './cuerpo';
 
 const PERIODO_MS = 2400;
@@ -292,7 +292,7 @@ function brazoLibre(p: Pose3): Pose3 {
  */
 function limiteCodo(ej: Ejercicio): number | null {
   if (['press-horizontal', 'press-declinado', 'press-inclinado'].includes(ej.patron)) return /cerrad/i.test(ej.id + ej.nombre) ? 20 : 45;
-  if (['apertura-banco', 'apertura-inclinada'].includes(ej.patron)) return 60;
+  if (['apertura-banco', 'apertura-inclinada'].includes(ej.patron)) return 78;
   if (['apertura', 'cruce-polea', 'cruce-polea-baja', 'cruce-polea-alta'].includes(ej.patron)) return 65;
   if (ej.patron === 'apertura-maquina') return 75;
   return null;
@@ -302,7 +302,10 @@ function limiteCodo(ej: Ejercicio): number | null {
 function interpolarEj(ejercicio: Ejercicio, a: Pose3, b: Pose3, t: number): Pose3 {
   const q = interpolar3(a, b, t);
   const limite = limiteCodo(ejercicio);
-  return limite === null ? q : codoSeguro(q, limite);
+  if (limite === null) return q;
+  // Press: dirección fija del codo (estable); aperturas/cruces: solo se corrige si se pasa.
+  if (['press-horizontal', 'press-declinado', 'press-inclinado'].includes(ejercicio.patron)) return codoPress(q, limite - 5);
+  return codoSeguro(q, limite);
 }
 
 function poses3D(ejercicio: Ejercicio, anim: Anim): [Pose3, Pose3] {
@@ -313,7 +316,7 @@ function poses3D(ejercicio: Ejercicio, anim: Anim): [Pose3, Pose3] {
     [a, b] = limitarCodos(a, b, limite);
     if (!anim.frente && implemento(ejercicio, !!anim.polea) === 'barra') {
       // Con barra las manos siguen al ancho de la barra.
-      const barra = (p: Pose3): Pose3 => ({ ...p, man: [-24, p.man[1], p.man[2]], man2: [24, p.man2[1], p.man2[2]] });
+      const barra = (p: Pose3): Pose3 => ({ ...p, man: [-21, p.man[1], p.man[2]], man2: [21, p.man2[1], p.man2[2]] });
       [a, b] = [barra(a), barra(b)];
     }
     // Press con peso libre o Smith: la barra/mancuerna sube en vertical, no perpendicular al pecho ni en arco.
