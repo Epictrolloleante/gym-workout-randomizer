@@ -291,3 +291,70 @@ export function aperturaCodo(p: Pose3, lado: 1 | 2): number {
   if (Math.hypot(vl, vt) < 0.5 * mag(v)) return 0;
   return (Math.atan2(Math.max(0, vl), vt) * 180) / Math.PI;
 }
+
+/**
+ * Press con barra/mancuernas: la carga sube en línea vertical (gravedad) desde donde toca el pecho,
+ * en lugar de ir perpendicular al pecho o en arco. Arriba los brazos quedan casi estirados y el codo
+ * se recalcula para que los huesos conserven su largo. En Smith además coincide con el riel.
+ */
+export function barraVertical(a0: Pose3, b: Pose3): [Pose3, Pose3] {
+  const a = { ...a0 };
+  const r = { ...b };
+  for (const [h, c, m] of [['hom', 'cod', 'man'], ['hom2', 'cod2', 'man2']] as const) {
+    const L1 = mag(res(a0[c], a0[h]));
+    const L2 = mag(res(a0[m], a0[c]));
+    // Abajo la barra toca el pecho bajo, no el abdomen: a lo mucho ~18 de los hombros.
+    const dz = a0[m][2] - a0[h][2];
+    if (Math.abs(dz) > 18) {
+      const man: P3 = [a0[m][0], a0[m][1], a0[h][2] + Math.sign(dz) * 18];
+      a[c] = resolver(a0[h], man, L1, L2, perpen(res(a0[c], a0[h]), uni(res(man, a0[h]))));
+      a[m] = man;
+    }
+    const hom = b[h];
+    const x = b[m][0];
+    const z = a[m][2];
+    const dh = Math.hypot(x - hom[0], z - hom[2]);
+    const R = 0.97 * (L1 + L2);
+    const y = hom[1] - Math.sqrt(Math.max(0, R * R - dh * dh));
+    const man: P3 = [x, y, z];
+    // Arriba el codo (apenas doblado) apunta igual que abajo: hacia la cadera, no abierto al costado.
+    const polo = perpen(res(a[c], a[h]), uni(res(man, hom)));
+    const respaldo: P3 = [Math.sign(hom[0]) || -1, 0, 1];
+    r[c] = resolver(hom, man, L1, L2, mag(polo) > 2 ? polo : respaldo);
+    r[m] = man;
+  }
+  return [a, r];
+}
+
+/**
+ * Corrige cada cuadro: si un codo se abre más de `max` grados, lo gira alrededor de la línea
+ * hombro→mano (la mano no se mueve, los huesos no cambian de largo) lo mínimo necesario.
+ */
+export function codoSeguro(p: Pose3, max: number): Pose3 {
+  const r = { ...p };
+  for (const [lado, h, c, m] of [[1, 'hom', 'cod', 'man'], [2, 'hom2', 'cod2', 'man2']] as const) {
+    if (aperturaCodo(r, lado) <= max) continue;
+    const eje = uni(res(p[m], p[h]));
+    const v = res(p[c], p[h]);
+    const centro = sum(p[h], esc(eje, pp(v, eje)));
+    const w = res(p[c], centro);
+    let mejor: P3 | null = null;
+    for (let paso = 1; paso <= 36 && !mejor; paso++) {
+      for (const sgn of [1, -1]) {
+        const cand = sum(centro, rot(w, eje, sgn * paso * 5));
+        if (aperturaCodo({ ...r, [c]: cand }, lado) <= max) { mejor = cand; break; }
+      }
+    }
+    if (mejor) r[c] = mejor;
+  }
+  return r;
+}
+
+/** Gira `v` alrededor del eje unitario `k` (grados). */
+function rot(v: P3, k: P3, grados: number): P3 {
+  const t = (grados * Math.PI) / 180;
+  const c = Math.cos(t);
+  const s = Math.sin(t);
+  const kxv: P3 = [k[1] * v[2] - k[2] * v[1], k[2] * v[0] - k[0] * v[2], k[0] * v[1] - k[1] * v[0]];
+  return sum(sum(esc(v, c), esc(kxv, s)), esc(k, pp(k, v) * (1 - c)));
+}

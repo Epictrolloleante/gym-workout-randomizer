@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Ejercicio } from '../data/tipos';
 import { ANIMACIONES, type Animacion as Anim, type Articulacion, type Escena, type Pose, type Punto } from './poses';
-import { animacion3D, interpolar3, limitarCodos, proyectar, punto3D, type P3, type Pose3 } from './tresd';
+import { animacion3D, barraVertical, codoSeguro, interpolar3, limitarCodos, proyectar, punto3D, type P3, type Pose3 } from './tresd';
 import { COLOR_IMPLEMENTO, Cuerpo } from './cuerpo';
 
 const PERIODO_MS = 2400;
@@ -138,7 +138,7 @@ export function Animacion({ ejercicio, activa = true, className, angulo }: {
   const fase = POSE_FIJA ?? (activa ? t : 0.5);
   // El cuerpo sale del monito 3D visto exactamente de lado (o de frente): así es igual en todas las vistas.
   const [pa3, pb3] = poses3D(ejercicio, anim);
-  const q3 = interpolar3(pa3, pb3, fase);
+  const q3 = interpolarEj(ejercicio, pa3, pb3, fase);
   const GRADOS = frente ? 0 : 86;
   const ELEV = frente ? 0 : 5;
   const p = {} as Record<Articulacion, Punto>;
@@ -152,7 +152,9 @@ export function Animacion({ ejercicio, activa = true, className, angulo }: {
   // Smith: el riel no se mueve; se fija en la posición media de la barra entre las dos poses.
   const ra = completar(anim.a, frente);
   const rb = completar(anim.b, frente);
-  const rielX = anim.barraHombros ? (ra.hom[0] + rb.hom[0]) / 2 - 4 : (ra.man[0] + rb.man[0]) / 2;
+  // El riel va donde realmente pasa la barra (pose 3D ya corregida), así nunca se sale de él.
+  const xProy = (pt: P3) => proyectar(pt, GRADOS, ELEV)[0];
+  const rielX = anim.barraHombros ? (ra.hom[0] + rb.hom[0]) / 2 - 4 : (xProy(pa3.man) + xProy(pb3.man)) / 2;
 
   return (
     <svg viewBox="0 0 200 200" className={className} role="img" aria-label={`Animación: ${ejercicio.nombre}`}>
@@ -163,17 +165,6 @@ export function Animacion({ ejercicio, activa = true, className, angulo }: {
         <g stroke="#71717a" strokeLinecap="round">
           <line x1={rielX} y1="6" x2={rielX} y2="189" strokeWidth="4" />
           <line x1={rielX - 8} y1="6" x2={rielX + 8} y2="6" strokeWidth="5" />
-        </g>
-      )}
-      {ejercicio.patron === 'apertura-maquina' && (
-        // Peck deck: cada brazo de la máquina baja del marco y su cojín va pegado al antebrazo; se mueven juntos.
-        <g stroke="#71717a" strokeLinecap="round">
-          {([['cod', 'man'], ['cod2', 'man2']] as const).map(([c, m]) => (
-            <g key={c}>
-              <line x1={p[c][0]} y1="40" x2={p[m][0]} y2={p[m][1]} strokeWidth="4" />
-              <line x1={p[c][0]} y1={p[c][1] + 4} x2={p[m][0]} y2={p[m][1] - 4} strokeWidth="12" stroke="#52525b" />
-            </g>
-          ))}
         </g>
       )}
       {imp === 'maquina' && anim.palanca && (
@@ -307,6 +298,13 @@ function limiteCodo(ej: Ejercicio): number | null {
   return null;
 }
 
+/** Pose intermedia; en ejercicios de pecho el codo nunca pasa del límite seguro en ningún cuadro. */
+function interpolarEj(ejercicio: Ejercicio, a: Pose3, b: Pose3, t: number): Pose3 {
+  const q = interpolar3(a, b, t);
+  const limite = limiteCodo(ejercicio);
+  return limite === null ? q : codoSeguro(q, limite);
+}
+
 function poses3D(ejercicio: Ejercicio, anim: Anim): [Pose3, Pose3] {
   let [a, b] = poses3DBase(ejercicio, anim);
   const limite = limiteCodo(ejercicio);
@@ -317,6 +315,10 @@ function poses3D(ejercicio: Ejercicio, anim: Anim): [Pose3, Pose3] {
       // Con barra las manos siguen al ancho de la barra.
       const barra = (p: Pose3): Pose3 => ({ ...p, man: [-24, p.man[1], p.man[2]], man2: [24, p.man2[1], p.man2[2]] });
       [a, b] = [barra(a), barra(b)];
+    }
+    // Press con peso libre o Smith: la barra/mancuerna sube en vertical, no perpendicular al pecho ni en arco.
+    if (['press-horizontal', 'press-declinado', 'press-inclinado'].includes(ejercicio.patron) && implemento(ejercicio, !!anim.polea) !== 'maquina') {
+      [a, b] = barraVertical(a, b);
     }
   }
   if (!anim.frente && !anim.tresD && esUnaMano(ejercicio)) return [brazoLibre(a), brazoLibre(b)];
@@ -361,7 +363,7 @@ function Vista3D({ ejercicio, anim, fase, grados, elevacion, nota, className }: 
   ejercicio: Ejercicio; anim: Anim; fase: number; grados: number; elevacion?: number; nota?: string; className?: string;
 }) {
   const [pa, pb] = poses3D(ejercicio, anim);
-  const q = interpolar3(pa, pb, fase);
+  const q = interpolarEj(ejercicio, pa, pb, fase);
   // Un poco desde arriba para que se entienda la profundidad (más si la animación lo pide).
   const elev = elevacion ?? 12;
   const frente = !!anim.frente;
@@ -448,9 +450,10 @@ function Vista3D({ ejercicio, anim, fase, grados, elevacion, nota, className }: 
     } else if (['ext-rodilla', 'curl-femoral', 'curl-femoral-acostado'].includes(ejercicio.patron)) {
       implementos.push(segmento(mas(q.tob, [-4, 0, 0]), mas(q.tob2, [4, 0, 0]), COLOR_IMPLEMENTO, 8, 'rodillo'));
     } else if (ejercicio.patron === 'apertura-maquina') {
-      for (const [c, m] of [[q.cod, q.man], [q.cod2, q.man2]]) {
-        mueble.push(segmento(m, [m[0], 40, m[2]], '#71717a', 4, 'brazo-peck' + m[0]));
-        implementos.push(segmento(c, m, '#52525b', 11, 'cojin' + c[0]));
+      // Peck deck de agarraderas: cada brazo de la máquina baja del marco hasta una agarradera vertical.
+      for (const m of [q.man, q.man2]) {
+        mueble.push(segmento([m[0], 34, m[2] - 6], m, '#71717a', 5, 'brazo-peck' + m[0]));
+        implementos.push(segmento(mas(m, [0, -9, 0]), mas(m, [0, 9, 0]), COLOR_IMPLEMENTO, 7, 'agarre-peck' + m[0]));
       }
     } else if (ejercicio.patron === 'dominada') {
       implementos.push(segmento(mas(q.man, [-8, 0, 0]), mas(q.man2, [8, 0, 0]), COLOR_IMPLEMENTO, 5, 'barra-dom'));

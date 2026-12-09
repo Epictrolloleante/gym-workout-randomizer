@@ -86,6 +86,7 @@ Leyenda: `[x]` hecho · `[~]` en progreso · `[ ]` pendiente
 - [x] Unilaterales: +9 ejercicios (rumano, hip thrust y pantorrilla a una pierna; press de hombro y plano, curl en polea y extensión de tríceps a una mano; curl alterno; femoral sentado a una pierna); cuentan doble de tiempo, etiqueta «c/lado» y el brazo/pierna libre descansa en la animación — 2026-12-09
 - [x] Codos seguros en pecho: press con el brazo a ~45° del torso (codo hacia la cadera, nunca a la altura del hombro), agarre cerrado ~20°, aperturas ~60° y cruces ~65° con codos abajo del hombro; prueba automática en todo el recorrido — 2026-12-09
 - [x] Cruces en polea (los 3) y aperturas con mancuernas hechos en 3D con el codo en flexión constante (sin contorsiones); aperturas con cámara más alta; peck deck con brazo y cojín que se mueven con el antebrazo — 2026-12-09
+- [x] Press con barra/mancuernas/Smith: la carga sube en vertical desde el pecho bajo (no en arco ni perpendicular al pecho); riel del Smith donde pasa la barra; codo corregido cuadro por cuadro girándolo sobre la línea hombro–mano; peck deck de agarraderas en 3D — 2026-12-09
 - [ ] Escenas específicas por máquina (hack, sentadilla perfecta)
 
 ### 1.5 Entrega

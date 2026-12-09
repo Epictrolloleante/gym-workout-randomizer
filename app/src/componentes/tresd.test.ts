@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ANIMACIONES } from './poses';
-import { animacion3D, aperturaCodo, interpolar3, limitarCodos, proyectar, type P3 } from './tresd';
+import { animacion3D, aperturaCodo, barraVertical, codoSeguro, interpolar3, limitarCodos, proyectar, type P3 } from './tresd';
 
 describe('monito 3D', () => {
   it('de lado (90°) se ve igual que el dibujo original de lado', () => {
@@ -63,11 +63,27 @@ describe('monito 3D', () => {
     for (const [patron, limite] of casos) {
       const anim = ANIMACIONES[patron as keyof typeof ANIMACIONES];
       const base = anim.tresD ? [anim.tresD.a, anim.tresD.b] as const : animacion3D(anim.a, anim.b, !!anim.frente);
-      const [a, b] = limitarCodos(base[0], base[1], limite);
+      const lim = limitarCodos(base[0], base[1], limite);
+      const [a, b] = patron.startsWith('press') ? barraVertical(...lim) : lim;
       for (let t = 0; t <= 1.0001; t += 0.1) {
-        const m = interpolar3(a, b, t);
+        const m = codoSeguro(interpolar3(a, b, t), limite);
         for (const lado of [1, 2] as const) expect(aperturaCodo(m, lado), `${patron} t=${t.toFixed(1)}`).toBeLessThanOrEqual(limite + 8);
       }
+    }
+  });
+
+  it('en los press la barra sube en línea vertical (sin irse hacia la cara ni hacer arco)', () => {
+    for (const patron of ['press-horizontal', 'press-declinado', 'press-inclinado'] as const) {
+      const anim = ANIMACIONES[patron];
+      const [a0, b0] = animacion3D(anim.a, anim.b, false);
+      const [a, b] = barraVertical(...limitarCodos(a0, b0, 45));
+      const L = (x: P3, y: P3) => Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
+      for (let t = 0; t <= 1.0001; t += 0.1) {
+        const m = interpolar3(a, b, t);
+        expect(Math.abs(m.man[2] - a.man[2]), `${patron} t=${t.toFixed(1)}`).toBeLessThan(1.5);
+        expect(L(m.cod, m.man) / L(a.cod, a.man)).toBeGreaterThan(0.9);
+      }
+      expect(b.man[1]).toBeLessThan(a.man[1] - 25); // sube de verdad
     }
   });
 });

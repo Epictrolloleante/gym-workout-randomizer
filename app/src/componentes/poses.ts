@@ -478,10 +478,16 @@ export const ANIMACIONES: Record<Patron, Animacion> = {
     b: con(FRENTE_PARADO, { cod: [86, 68], man: [98, 74], cod2: [114, 68], man2: [102, 74] }),
   },
   'apertura-maquina': {
-    // Peck deck de frente: sentado, codos a la altura del hombro sobre los cojines; se juntan al centro.
+    // Peck deck de agarraderas: sentado, brazos casi rectos un poco abajo del hombro que se juntan al frente.
     escena: 'maquina-frente', frente: true,
     a: con(FRENTE_SENTADO, { cod: [50, 80], man: [48, 54], cod2: [150, 80], man2: [152, 54] }),
     b: con(FRENTE_SENTADO, { cod: [76, 86], man: [82, 60], cod2: [124, 86], man2: [118, 60] }),
+    // Hecho en 3D: el codo mantiene la misma flexión ligera y el brazo gira desde el hombro (como los cruces).
+    tresD: {
+      angulo: 20, elevacion: 10,
+      a: { cab: [0, 54, 0], hom: [-14, 76, 0], hom2: [14, 76, 0], cad: [-8, 130, 0], cad2: [8, 130, 0], rod: [-12, 134, 40], rod2: [12, 134, 40], tob: [-12, 172, 42], tob2: [12, 172, 42], pie: [-12, 177, 54], pie2: [12, 177, 54], cod: [-41, 83, -2], man: [-65, 92, 4], cod2: [41, 83, -2], man2: [65, 92, 4] },
+      b: { cab: [0, 54, 0], hom: [-14, 76, 0], hom2: [14, 76, 0], cad: [-8, 130, 0], cad2: [8, 130, 0], rod: [-12, 134, 40], rod2: [12, 134, 40], tob: [-12, 172, 42], tob2: [12, 172, 42], pie: [-12, 177, 54], pie2: [12, 177, 54], cod: [-19, 83, 27], man: [-14, 88, 52], cod2: [19, 83, 27], man2: [14, 88, 52] },
+    },
   },
   'curl-muneca': {
     escena: 'asiento',
