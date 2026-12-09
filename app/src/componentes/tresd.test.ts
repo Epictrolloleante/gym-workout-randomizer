@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ANIMACIONES } from './poses';
-import { animacion3D, interpolar3, proyectar, type P3 } from './tresd';
+import { animacion3D, aperturaCodo, interpolar3, limitarCodos, proyectar, type P3 } from './tresd';
 
 describe('monito 3D', () => {
   it('de lado (90°) se ve igual que el dibujo original de lado', () => {
@@ -51,6 +51,22 @@ describe('monito 3D', () => {
           const base = (L(a[x], a[y]) + L(b[x], b[y])) / 2;
           expect(L(m[x], m[y]) / base, `${nombre} ${x}-${y} a ${t}`).toBeGreaterThan(0.85);
         }
+      }
+    }
+  });
+
+  it('en press y aperturas los codos no se abren de más en ningún momento del movimiento', () => {
+    const casos: [string, number][] = [
+      ['press-horizontal', 45], ['press-declinado', 45], ['press-inclinado', 45],
+      ['apertura-banco', 60], ['apertura-inclinada', 60], ['cruce-polea', 65], ['cruce-polea-baja', 65], ['cruce-polea-alta', 65],
+    ];
+    for (const [patron, limite] of casos) {
+      const anim = ANIMACIONES[patron as keyof typeof ANIMACIONES];
+      const base = anim.tresD ? [anim.tresD.a, anim.tresD.b] as const : animacion3D(anim.a, anim.b, !!anim.frente);
+      const [a, b] = limitarCodos(base[0], base[1], limite);
+      for (let t = 0; t <= 1.0001; t += 0.1) {
+        const m = interpolar3(a, b, t);
+        for (const lado of [1, 2] as const) expect(aperturaCodo(m, lado), `${patron} t=${t.toFixed(1)}`).toBeLessThanOrEqual(limite + 8);
       }
     }
   });

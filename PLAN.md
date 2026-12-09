@@ -84,6 +84,7 @@ Leyenda: `[x]` hecho · `[~]` en progreso · `[ ]` pendiente
 - [x] Corregidos codos/rodillas antinaturales: pullover, curl por detrás, prensa, extensiones/curl femoral, extensión de tríceps en polea, abducción en polea, leñador (con giro de torso) — 2026-12-09
 - [x] Aperturas con mancuernas (plano e inclinado) vistas desde arriba sobre el banco; cruces en polea (medio, baja→alta, alta→baja) con sus dos poleas — 2026-12-09
 - [x] Unilaterales: +9 ejercicios (rumano, hip thrust y pantorrilla a una pierna; press de hombro y plano, curl en polea y extensión de tríceps a una mano; curl alterno; femoral sentado a una pierna); cuentan doble de tiempo, etiqueta «c/lado» y el brazo/pierna libre descansa en la animación — 2026-12-09
+- [x] Codos seguros en pecho: press con el brazo a ~45° del torso (codo hacia la cadera, nunca a la altura del hombro), agarre cerrado ~20°, aperturas ~60° y cruces ~65° con codos abajo del hombro; prueba automática en todo el recorrido — 2026-12-09
 - [ ] Escenas específicas por máquina (hack, sentadilla perfecta)
 
 ### 1.5 Entrega

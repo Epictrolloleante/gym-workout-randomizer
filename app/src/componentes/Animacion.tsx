@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Ejercicio } from '../data/tipos';
 import { ANIMACIONES, type Animacion as Anim, type Articulacion, type Escena, type Pose, type Punto } from './poses';
-import { animacion3D, interpolar3, proyectar, punto3D, type P3, type Pose3 } from './tresd';
+import { animacion3D, interpolar3, limitarCodos, proyectar, punto3D, type P3, type Pose3 } from './tresd';
 import { COLOR_IMPLEMENTO, Cuerpo } from './cuerpo';
 
 const PERIODO_MS = 2400;
@@ -283,8 +283,30 @@ function brazoLibre(p: Pose3): Pose3 {
 }
 
 /** Poses 3D de la animación (hechas a mano o convertidas del dibujo 2D). */
+/**
+ * Máximo que se abre el codo respecto al torso en ejercicios de pecho (por seguridad del hombro).
+ * Press: ~45°; agarre cerrado: codos pegados; aperturas y cruces: algo más abiertas, pero siempre
+ * por debajo del hombro.
+ */
+function limiteCodo(ej: Ejercicio): number | null {
+  if (['press-horizontal', 'press-declinado', 'press-inclinado'].includes(ej.patron)) return /cerrad/i.test(ej.id + ej.nombre) ? 20 : 45;
+  if (['apertura-banco', 'apertura-inclinada'].includes(ej.patron)) return 60;
+  if (['apertura', 'cruce-polea', 'cruce-polea-baja', 'cruce-polea-alta'].includes(ej.patron)) return 65;
+  if (ej.patron === 'apertura-maquina') return 75;
+  return null;
+}
+
 function poses3D(ejercicio: Ejercicio, anim: Anim): [Pose3, Pose3] {
-  const [a, b] = poses3DBase(ejercicio, anim);
+  let [a, b] = poses3DBase(ejercicio, anim);
+  const limite = limiteCodo(ejercicio);
+  if (limite !== null) {
+    [a, b] = limitarCodos(a, b, limite);
+    if (!anim.frente && implemento(ejercicio, !!anim.polea) === 'barra') {
+      // Con barra las manos siguen al ancho de la barra.
+      const barra = (p: Pose3): Pose3 => ({ ...p, man: [-24, p.man[1], p.man[2]], man2: [24, p.man2[1], p.man2[2]] });
+      [a, b] = [barra(a), barra(b)];
+    }
+  }
   if (!anim.frente && !anim.tresD && esUnaMano(ejercicio)) return [brazoLibre(a), brazoLibre(b)];
   if (esUnaPierna(ejercicio)) return [a, { ...b, rod2: a.rod2, tob2: a.tob2, pie2: a.pie2 }];
   return [a, b];

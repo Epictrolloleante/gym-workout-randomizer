@@ -435,10 +435,10 @@ export const ANIMACIONES: Record<Patron, Animacion> = {
     b: con(FRENTE_PARADO, { cod: [74, 62], man: [96, 70], cod2: [126, 62], man2: [104, 70] }),
   },
   'cruce-polea-baja': {
-    // Poleas abajo: las manos suben en diagonal desde los lados de la cadera hasta juntarse frente a la cara.
+    // Poleas abajo: las manos suben en diagonal desde los lados de la cadera hasta juntarse a la altura del pecho alto (codos abajo del hombro).
     escena: 'ninguna', frente: true, polea: [8, 186], polea2: [192, 186],
     a: con(FRENTE_PARADO, { cod: [68, 74], man: [52, 96], cod2: [132, 74], man2: [148, 96] }),
-    b: con(FRENTE_PARADO, { cod: [78, 60], man: [96, 42], cod2: [122, 60], man2: [104, 42] }),
+    b: con(FRENTE_PARADO, { cod: [80, 68], man: [96, 56], cod2: [120, 68], man2: [104, 56] }),
   },
   'cruce-polea-alta': {
     // Poleas arriba: las manos bajan en diagonal desde arriba y a los lados hasta juntarse frente a la cadera.

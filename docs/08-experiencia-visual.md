@@ -33,6 +33,7 @@ Para máquinas específicas (sentadilla perfecta, hack, brazo articulado, rodill
   - brazo/muslo casi quieto (curl, extensiones) → solo gira el antebrazo/pierna;
   - lo demás (presses, remos, jalones, sentadillas) → la mano/pie sigue una línea recta (como la barra) y el codo/rodilla se acomoda.
   Una prueba automática revisa que ningún hueso cambie más de 15 % a media repetición.
+- **Codos seguros en pecho** (`limitarCodos` en `componentes/tresd.ts`): por seguridad del hombro, el brazo no se abre más de cierto ángulo respecto al torso (visto de frente al pecho): press plano/inclinado/declinado ~45° (codo hacia la cadera), agarre cerrado ~20° (codos pegados a propósito), aperturas con mancuernas ~60°, cruces en polea ~65° y peck deck ~75°. La mano acompaña al codo. Una prueba revisa el ángulo en todo el recorrido.
 - Ejercicios a una mano: el brazo libre descansa a lo largo del torso; máquinas a una pierna: la otra pierna se queda quieta.
 - Un patrón sirve para muchas variantes (ej. "sentadilla" sirve para barra, Smith, hack y sentadilla perfecta).
 - Patrones previstos: sentadilla, bisagra (rumano), hip thrust, zancada, extensión de rodilla, curl femoral, pantorrilla, press horizontal, press inclinado, press vertical, apertura, remo, jalón vertical, pullover, curl, extensión de tríceps sobre la cabeza, pushdown, elevación lateral, pájaros, crunch, plancha.

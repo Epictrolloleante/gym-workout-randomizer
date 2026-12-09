@@ -238,3 +238,56 @@ export function proyectar(q: P3, grados: number, elevacion = 0): P3 {
   const CENTRO = 140;
   return [100 + x, CENTRO + (q[1] - CENTRO) * Math.cos(e) + z * Math.sin(e), z];
 }
+
+/**
+ * Codos seguros en ejercicios de pecho: el brazo no se abre más de `maxGrados` respecto al torso
+ * (medido de la cadera hacia el costado, sin contar cuánto va al frente). En press se usa ~45°
+ * (codo hacia la cadera, no a la altura del hombro), en aperturas/cruces un poco más, y en agarre
+ * cerrado ~20° (codos pegados a propósito). La mano se mueve junto con el codo.
+ */
+export function limitarCodos(a: Pose3, b: Pose3, maxGrados: number): [Pose3, Pose3] {
+  const max = (maxGrados * Math.PI) / 180;
+  const ejeTorso = (p: Pose3) => uni(res(esc(sum(p.cad, p.cad2), 0.5), esc(sum(p.hom, p.hom2), 0.5)));
+  // Hacia dónde mira el pecho: perpendicular al torso y a los hombros, del lado donde van las manos.
+  const frenteDe = (p: Pose3): P3 => {
+    const t = ejeTorso(p);
+    const l = uni(res(p.hom, p.hom2));
+    return uni([l[1] * t[2] - l[2] * t[1], l[2] * t[0] - l[0] * t[2], l[0] * t[1] - l[1] * t[0]]);
+  };
+  let haciaManos = 0;
+  for (const p of [a, b]) haciaManos += pp(frenteDe(p), sum(res(p.man, p.hom), res(p.man2, p.hom2)));
+  const signo = haciaManos >= 0 ? 1 : -1;
+  const ajustar = (p: Pose3): Pose3 => {
+    const r = { ...p };
+    const t = ejeTorso(p);
+    const n = esc(frenteDe(p), signo);
+    for (const [h, h2, c, m] of [['hom', 'hom2', 'cod', 'man'], ['hom2', 'hom', 'cod2', 'man2']] as const) {
+      const l = uni(perpen(perpen(res(p[h], p[h2]), t), n));
+      const v = res(p[c], p[h]);
+      const vl = pp(v, l);
+      const vt = pp(v, t);
+      if (vl <= 0 || Math.atan2(vl, vt) <= max) continue;
+      const mag2 = Math.hypot(vl, vt);
+      const nuevo = sum(sum(p[h], esc(n, pp(v, n))), sum(esc(l, mag2 * Math.sin(max)), esc(t, mag2 * Math.cos(max))));
+      const delta = res(nuevo, p[c]);
+      r[c] = nuevo;
+      r[m] = sum(p[m], delta);
+    }
+    return r;
+  };
+  return [ajustar(a), ajustar(b)];
+}
+
+/** Ángulo (grados) entre el brazo y el torso visto de frente al pecho; 0 si el brazo va casi al frente (para pruebas). */
+export function aperturaCodo(p: Pose3, lado: 1 | 2): number {
+  const [h, h2, c] = lado === 1 ? (['hom', 'hom2', 'cod'] as const) : (['hom2', 'hom', 'cod2'] as const);
+  const t = uni(res(esc(sum(p.cad, p.cad2), 0.5), esc(sum(p.hom, p.hom2), 0.5)));
+  const l0 = uni(perpen(res(p[h], p[h2]), t));
+  const n = uni([l0[1] * t[2] - l0[2] * t[1], l0[2] * t[0] - l0[0] * t[2], l0[0] * t[1] - l0[1] * t[0]]);
+  const v = res(p[c], p[h]);
+  const vl = pp(v, uni(perpen(l0, n)));
+  const vt = pp(v, t);
+  // Si el brazo va casi todo al frente (abrazo, final del cruce), la apertura lateral no aplica.
+  if (Math.hypot(vl, vt) < 0.5 * mag(v)) return 0;
+  return (Math.atan2(Math.max(0, vl), vt) * 180) / Math.PI;
+}
