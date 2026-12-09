@@ -75,6 +75,7 @@ Leyenda: `[x]` hecho · `[~]` en progreso · `[ ]` pendiente
 - [x] Corregido tras la simulación: abdomen rescate a 5 días, no repetir ejercicios de las 2 sesiones anteriores, empuje siempre con press de hombro, prensa con pies altos ya no cuenta como cadera, cardio ocupado prefiere máquinas libres — 2026-12-09
 - [x] Animaciones nuevas: prensa 45°, pantorrilla en prensa, press de pecho en máquina sentado, peck deck, abducción de pie en polea, extensión de tríceps en polea rehecha — 2026-12-09
 - [x] Press Arnold de frente (se ve cómo abren los codos), rieles en todo lo de Smith, palanca en máquinas de pecho/hombro — 2026-12-09
+- [x] 3ª ronda de animaciones: jalón ancho de frente, jalón articulado con palanca, dominada asistida con cojín, riel fijo en Smith, pájaros inclinados / en máquina / en polea cruzada, curl por detrás, predicador, concentrado, martillo (mancuerna y cuerda), curl en polea, planchas y crunch inverso — 2026-12-09
 - [ ] Escenas específicas por máquina (hack, sentadilla perfecta)
 
 ### 1.5 Entrega

@@ -27,11 +27,11 @@ export type Patron =
   | 'sentadilla' | 'prensa' | 'bisagra' | 'hip-thrust' | 'zancada' | 'ext-rodilla' | 'curl-femoral' | 'curl-femoral-acostado' | 'pantorrilla' | 'pantorrilla-prensa'
   | 'abduccion' | 'abduccion-pie' | 'aduccion' | 'patada-gluteo'
   | 'press-horizontal' | 'press-inclinado' | 'press-vertical' | 'press-arnold' | 'apertura' | 'apertura-maquina' | 'fondos' | 'fondos-pecho' | 'fondos-sentado'
-  | 'remo' | 'remo-inclinado' | 'jalon' | 'pullover'
+  | 'remo' | 'remo-inclinado' | 'jalon' | 'jalon-frente' | 'jalon-maquina' | 'dominada' | 'pullover'
   | 'encogimiento' | 'remo-menton'
   | 'face-pull' | 'curl-detras' | 'curl-inclinado' | 'curl-predicador' | 'curl-concentrado' | 'curl-arana'
-  | 'curl' | 'ext-triceps-arriba' | 'ext-triceps-polea' | 'pushdown' | 'patada-triceps' | 'elev-lateral' | 'elev-lateral-sentado' | 'elev-lateral-una' | 'pajaros' | 'curl-muneca'
-  | 'crunch' | 'crunch-maquina' | 'crunch-polea' | 'elev-piernas' | 'elev-rodillas' | 'plancha' | 'plancha-lateral' | 'dead-bug' | 'pallof' | 'lenador';
+  | 'curl' | 'curl-polea' | 'curl-martillo' | 'curl-martillo-polea' | 'ext-triceps-arriba' | 'ext-triceps-polea' | 'pushdown' | 'patada-triceps' | 'elev-lateral' | 'elev-lateral-sentado' | 'elev-lateral-una' | 'pajaros' | 'pajaros-maquina' | 'pajaros-polea' | 'curl-muneca'
+  | 'crunch' | 'crunch-maquina' | 'crunch-polea' | 'elev-piernas' | 'elev-rodillas' | 'plancha' | 'plancha-toque' | 'crunch-inverso' | 'plancha-lateral' | 'dead-bug' | 'pallof' | 'lenador';
 
 export interface Ejercicio {
   id: string;

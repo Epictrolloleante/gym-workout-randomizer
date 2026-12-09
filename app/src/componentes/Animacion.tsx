@@ -86,6 +86,8 @@ function EscenaSvg({ escena }: { escena: Escena }) {
           <rect x="140" y="120" width="8" height="68" stroke="none" opacity="0.7" />
         </g>
       );
+    case 'barra-dominadas':
+      return <g fill={c}><rect x="62" y="32" width="92" height="7" rx="3" /><rect x="60" y="32" width="7" height="157" /><rect x="150" y="32" width="7" height="157" /></g>;
     case 'respaldo-frente':
       return <g fill={c}><rect x="78" y="44" width="44" height="90" rx="4" opacity="0.6" /><rect x="70" y="134" width="60" height="9" rx="3" /><rect x="96" y="143" width="8" height="45" /></g>;
     case 'maquina-frente':
@@ -95,7 +97,7 @@ function EscenaSvg({ escena }: { escena: Escena }) {
     case 'tapete':
       return <g fill={c}><rect x="40" y="184" width="120" height="5" rx="2" /></g>;
     case 'predicador':
-      return <g fill={c}><path d="M114 80 L122 72 L150 104 L142 112z" /><rect x="70" y="136" width="44" height="8" rx="3" /><rect x="88" y="144" width="6" height="44" /><rect x="136" y="110" width="6" height="78" /></g>;
+      return <g fill={c}><path d="M108 88 L134 110 L129 117 L103 95z" /><rect x="70" y="136" width="44" height="8" rx="3" /><rect x="88" y="144" width="6" height="44" /><rect x="124" y="112" width="6" height="76" /></g>;
     case 'banco-bajo':
       return <g fill={c}><rect x="60" y="144" width="56" height="8" rx="3" /><rect x="70" y="152" width="6" height="36" /><rect x="100" y="152" width="6" height="36" /></g>;
     case 'banco-arana':
@@ -140,7 +142,12 @@ export function Animacion({ ejercicio, activa = true, className }: { ejercicio: 
     p.cod2 = [p.cod[0] + 4, p.cod[1] - 2];
     p.man2 = [p.man[0] + 4, p.man[1] - 2];
   }
-  const enganche = p[anim.poleaEn ?? 'man'];
+  const enganche: Punto =
+    anim.poleaEn === 'manos' ? [(p.man[0] + p.man2[0]) / 2, (p.man[1] + p.man2[1]) / 2] : p[anim.poleaEn ?? 'man'];
+  // Smith: el riel no se mueve; se fija en la posición media de la barra entre las dos poses.
+  const ra = completar(anim.a, frente);
+  const rb = completar(anim.b, frente);
+  const rielX = anim.barraHombros ? (ra.hom[0] + rb.hom[0]) / 2 - 4 : (ra.man[0] + rb.man[0]) / 2;
 
   return (
     <svg viewBox="0 0 200 200" className={className} role="img" aria-label={`Animación: ${ejercicio.nombre}`}>
@@ -149,8 +156,8 @@ export function Animacion({ ejercicio, activa = true, className }: { ejercicio: 
       {imp === 'barra' && ejercicio.equipo[0] === 'smith' && (
         // Smith: la barra va guiada por rieles verticales.
         <g stroke="#71717a" strokeLinecap="round">
-          <line x1={p.man[0]} y1="6" x2={p.man[0]} y2="189" strokeWidth="4" />
-          <line x1={p.man[0] - 8} y1="6" x2={p.man[0] + 8} y2="6" strokeWidth="5" />
+          <line x1={rielX} y1="6" x2={rielX} y2="189" strokeWidth="4" />
+          <line x1={rielX - 8} y1="6" x2={rielX + 8} y2="6" strokeWidth="5" />
         </g>
       )}
       {imp === 'maquina' && anim.palanca && (
@@ -164,6 +171,19 @@ export function Animacion({ ejercicio, activa = true, className }: { ejercicio: 
         <g>
           <circle cx={anim.polea[0]} cy={anim.polea[1]} r="5" fill="#71717a" />
           <line x1={anim.polea[0]} y1={anim.polea[1]} x2={enganche[0]} y2={enganche[1]} stroke="#a1a1aa" strokeWidth="1.5" strokeDasharray="3 2" />
+          {anim.polea2 && (
+            <>
+              <circle cx={anim.polea2[0]} cy={anim.polea2[1]} r="5" fill="#71717a" />
+              <line x1={anim.polea2[0]} y1={anim.polea2[1]} x2={p.man2[0]} y2={p.man2[1]} stroke="#a1a1aa" strokeWidth="1.5" strokeDasharray="3 2" />
+            </>
+          )}
+        </g>
+      )}
+      {ejercicio.patron === 'dominada' && (
+        // Cojín de la máquina asistida bajo las rodillas; sube y baja con el cuerpo.
+        <g fill="#52525b">
+          <rect x={p.rod[0] - 16} y={p.rod[1] + 5} width="32" height="7" rx="3" />
+          <rect x={p.rod[0] - 3} y={p.rod[1] + 12} width="6" height={Math.max(0, 189 - p.rod[1] - 12)} />
         </g>
       )}
       {frente && (
@@ -183,7 +203,7 @@ export function Animacion({ ejercicio, activa = true, className }: { ejercicio: 
       </g>
       <line x1={p.cab[0]} y1={p.cab[1]} x2={frente ? (p.hom[0] + p.hom2[0]) / 2 : p.hom[0]} y2={frente ? (p.hom[1] + p.hom2[1]) / 2 : p.hom[1]}
         stroke="#e4e4e7" strokeWidth="6" strokeLinecap="round" />
-      <circle cx={p.cab[0]} cy={p.cab[1]} r="11" fill="#e4e4e7" />
+      <circle cx={p.cab[0]} cy={p.cab[1]} r="11" fill="#e4e4e7" stroke="#18181b" strokeWidth="3" />
       {imp === 'barra' && (
         <g>
           <circle cx={p.man[0]} cy={p.man[1]} r="13" fill="none" stroke="#ef4444" strokeWidth="4" />
@@ -193,13 +213,35 @@ export function Animacion({ ejercicio, activa = true, className }: { ejercicio: 
       {['prensa', 'pantorrilla-prensa'].includes(ejercicio.patron) && (
         <rect x="-4" y="-20" width="8" height="40" rx="2" fill="#ef4444" transform={`translate(${p.pie[0] + 4} ${p.pie[1] - 2}) rotate(40)`} />
       )}
-      {imp === 'maquina' && !['ext-rodilla', 'curl-femoral', 'curl-femoral-acostado', 'pantorrilla', 'prensa', 'pantorrilla-prensa'].includes(ejercicio.patron) && (
+      {imp === 'polea' && anim.barraEntreManos && (
+        <line x1={p.man[0] - 10} y1={p.man[1]} x2={p.man2[0] + 10} y2={p.man2[1]} stroke="#ef4444" strokeWidth="5" strokeLinecap="round" />
+      )}
+      {imp === 'polea' && !anim.barraEntreManos && anim.poleaEn !== 'tob2' && (
+        <g fill="#ef4444">
+          <circle cx={enganche[0]} cy={enganche[1]} r="4" />
+          {anim.poleaEn === 'manos' && (
+            <>
+              <circle cx={p.man[0]} cy={p.man[1]} r="4" />
+              <circle cx={p.man2[0]} cy={p.man2[1]} r="4" />
+            </>
+          )}
+          {anim.polea2 && <circle cx={p.man2[0]} cy={p.man2[1]} r="4" />}
+        </g>
+      )}
+      {imp === 'maquina' && !['ext-rodilla', 'curl-femoral', 'curl-femoral-acostado', 'pantorrilla', 'prensa', 'pantorrilla-prensa', 'dominada'].includes(ejercicio.patron) && (
         <rect x={p.man[0] - 7} y={p.man[1] - 3} width="14" height="6" rx="3" fill="#ef4444" />
       )}
-      {imp === 'mancuerna' && (
+      {imp === 'mancuerna' && !anim.mancuernaVertical && (
         <g fill="#ef4444">
           <rect x={p.man[0] - 9} y={p.man[1] - 4} width="18" height="8" rx="3" />
           {frente && <rect x={p.man2[0] - 9} y={p.man2[1] - 4} width="18" height="8" rx="3" />}
+        </g>
+      )}
+      {imp === 'mancuerna' && anim.mancuernaVertical && (
+        // Agarre martillo: la mancuerna queda parada, pulgares arriba.
+        <g fill="#ef4444">
+          <rect x={p.man[0] - 4} y={p.man[1] - 11} width="8" height="22" rx="3" />
+          {frente && <rect x={p.man2[0] - 4} y={p.man2[1] - 11} width="8" height="22" rx="3" />}
         </g>
       )}
       {['ext-rodilla', 'curl-femoral', 'curl-femoral-acostado'].includes(ejercicio.patron) && (

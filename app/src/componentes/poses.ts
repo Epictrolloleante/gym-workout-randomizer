@@ -12,7 +12,7 @@ export type Articulacion =
 export type Punto = [number, number];
 export type Pose = Partial<Record<Articulacion, Punto>> & Record<'cab' | 'hom' | 'cod' | 'man' | 'cad' | 'rod' | 'tob' | 'pie', Punto>;
 
-export type Escena = 'tapete' | 'ninguna' | 'asiento' | 'banco' | 'banco-inclinado' | 'banco-hip' | 'paralelas' | 'escalon' | 'silla-romana' | 'asiento-fondos' | 'predicador' | 'banco-bajo' | 'banco-arana' | 'maquina-abdomen' | 'banco-frente' | 'maquina-frente' | 'prensa' | 'respaldo-frente';
+export type Escena = 'tapete' | 'ninguna' | 'asiento' | 'banco' | 'banco-inclinado' | 'banco-hip' | 'paralelas' | 'escalon' | 'silla-romana' | 'asiento-fondos' | 'predicador' | 'banco-bajo' | 'banco-arana' | 'maquina-abdomen' | 'banco-frente' | 'maquina-frente' | 'prensa' | 'respaldo-frente' | 'barra-dominadas';
 
 export interface Animacion {
   a: Pose;
@@ -20,8 +20,14 @@ export interface Animacion {
   escena: Escena;
   /** Punto de anclaje si se usa polea. */
   polea?: Punto;
-  /** La polea se engancha al tobillo en vez de la mano. */
-  poleaEn?: 'man' | 'tob2';
+  /** Dónde se engancha el cable: mano, tobillo, o el punto medio entre las dos manos (cuerda/barra). */
+  poleaEn?: 'man' | 'tob2' | 'manos';
+  /** Segunda polea, enganchada a la otra mano (cables cruzados). */
+  polea2?: Punto;
+  /** Dibuja una barra entre las dos manos (vista de frente: jalón con barra). */
+  barraEntreManos?: boolean;
+  /** Mancuernas paradas (agarre neutro / martillo). */
+  mancuernaVertical?: boolean;
   /** Vista de frente (las extremidades del otro lado se separan). */
   frente?: boolean;
   /** Con barra, la barra va sobre los hombros (zancada, pantorrilla). */
@@ -181,15 +187,34 @@ export const ANIMACIONES: Record<Patron, Animacion> = {
     b: { cab: [90, 58], hom: [92, 78], cod: [72, 92], man: [98, 96], cad: [90, 132], rod: [130, 128], tob: [150, 160], pie: [156, 150] },
   },
   'remo-inclinado': {
-    // Torso inclinado ~45°, jala hacia el ombligo.
+    // Torso inclinado ~45°, jala hacia el abdomen bajo. La mano sube casi en vertical (sirve para Smith).
     escena: 'ninguna',
     a: TORSO_INCLINADO,
-    b: con(TORSO_INCLINADO, { cod: [106, 72], man: [112, 98] }),
+    b: con(TORSO_INCLINADO, { cod: [100, 82], man: [122, 100] }),
   },
+
   jalon: {
     escena: 'asiento', polea: [104, 0],
     a: con(SENTADO, { cod: [104, 50], man: [106, 22] }),
     b: con(SENTADO, { cab: [98, 58], cod: [86, 98], man: [100, 76] }),
+  },
+  'jalon-frente': {
+    // Jalón con barra ancha visto de frente: los codos bajan y se abren; la barra llega al pecho alto.
+    escena: 'banco-frente', frente: true, polea: [100, 0], poleaEn: 'manos', barraEntreManos: true,
+    a: con(FRENTE_SENTADO, { cod: [66, 60], man: [58, 36], cod2: [134, 60], man2: [142, 36] }),
+    b: con(FRENTE_SENTADO, { cod: [60, 96], man: [66, 70], cod2: [140, 96], man2: [134, 70] }),
+  },
+  'jalon-maquina': {
+    // Máquina articulada: sin cable; los brazos de la máquina giran desde un pivote atrás y arriba.
+    escena: 'asiento', palanca: [52, 10],
+    a: con(SENTADO, { cod: [104, 50], man: [106, 22] }),
+    b: con(SENTADO, { cab: [98, 58], cod: [86, 98], man: [100, 76] }),
+  },
+  dominada: {
+    // Dominada asistida: rodillas en el cojín, manos en la barra; el cuerpo sube hasta pasar la barbilla.
+    escena: 'barra-dominadas',
+    a: { cab: [112, 60], hom: [100, 78], cod: [102, 58], man: [104, 38], cad: [98, 132], rod: [102, 162], tob: [76, 170], pie: [70, 164] },
+    b: { cab: [112, 34], hom: [100, 52], cod: [82, 60], man: [104, 38], cad: [98, 106], rod: [102, 136], tob: [76, 144], pie: [70, 138] },
   },
   pullover: {
     escena: 'ninguna', polea: [196, 4],
@@ -214,11 +239,12 @@ export const ANIMACIONES: Record<Patron, Animacion> = {
     b: con(PARADO, { cod: [80, 44], man: [106, 34] }),
   },
   'curl-detras': {
-    // De espaldas a la polea, paso al frente: el brazo empieza estirado detrás del cuerpo.
-    escena: 'ninguna', polea: [6, 112],
-    a: con(PARADO, { cab: [104, 32], hom: [102, 52], cod: [92, 80], man: [74, 98], rod: [112, 146], tob: [122, 184], pie: [134, 188] }),
-    b: con(PARADO, { cab: [104, 32], hom: [102, 52], cod: [92, 80], man: [100, 56], rod: [112, 146], tob: [122, 184], pie: [134, 188] }),
+    // De espaldas a la polea baja, un pie adelante. El codo se queda atrás del cuerpo; la mano viene al frente.
+    escena: 'ninguna', polea: [8, 124],
+    a: { cab: [108, 34], hom: [104, 54], cod: [90, 80], man: [72, 98], cad: [96, 108], rod: [112, 146], tob: [116, 184], pie: [128, 188], rod2: [86, 146], tob2: [72, 182], pie2: [82, 188] },
+    b: { cab: [108, 34], hom: [104, 54], cod: [90, 80], man: [112, 68], cad: [96, 108], rod: [112, 146], tob: [116, 184], pie: [128, 188], rod2: [86, 146], tob2: [72, 182], pie2: [82, 188] },
   },
+
   'curl-inclinado': {
     // Recostado en banco inclinado, brazos colgando atrás.
     escena: 'banco-inclinado',
@@ -226,17 +252,20 @@ export const ANIMACIONES: Record<Patron, Animacion> = {
     b: { cab: [58, 104], hom: [70, 118], cod: [64, 146], man: [86, 128], cad: [110, 150], rod: [146, 150], tob: [150, 184], pie: [162, 188] },
   },
   'curl-predicador': {
-    // Sentado, brazo apoyado en el cojín inclinado del banco predicador.
+    // Sentado, el brazo descansa SOBRE el cojín inclinado; solo se mueve el antebrazo.
     escena: 'predicador',
-    a: { cab: [100, 50], hom: [104, 70], cod: [134, 102], man: [152, 126], cad: [96, 132], rod: [130, 134], tob: [132, 172], pie: [144, 176] },
-    b: { cab: [100, 50], hom: [104, 70], cod: [134, 102], man: [126, 76], cad: [96, 132], rod: [130, 134], tob: [132, 172], pie: [144, 176] },
+    a: { cab: [110, 54], hom: [104, 74], cod: [128, 96], man: [148, 114], cad: [92, 132], rod: [120, 140], tob: [118, 176], pie: [130, 180] },
+    b: { cab: [110, 54], hom: [104, 74], cod: [128, 96], man: [124, 70], cad: [92, 132], rod: [120, 140], tob: [118, 176], pie: [130, 180] },
   },
+
   'curl-concentrado': {
-    // Sentado, inclinado al frente, codo apoyado en la parte interna del muslo.
+    // Sentado en la orilla del banco, inclinado al frente, codo apoyado en la parte interna del muslo.
+    // La otra mano descansa en la otra rodilla.
     escena: 'banco-bajo',
-    a: { cab: [130, 74], hom: [118, 92], cod: [128, 124], man: [130, 152], cad: [90, 140], rod: [132, 140], tob: [134, 180], pie: [146, 186] },
-    b: { cab: [130, 74], hom: [118, 92], cod: [128, 124], man: [118, 98], cad: [90, 140], rod: [132, 140], tob: [134, 180], pie: [146, 186] },
+    a: { cab: [134, 86], hom: [118, 100], cod: [120, 128], man: [122, 154], cod2: [130, 116], man2: [136, 136], cad: [86, 140], rod: [124, 142], tob: [126, 182], pie: [138, 186] },
+    b: { cab: [134, 86], hom: [118, 100], cod: [120, 128], man: [126, 102], cod2: [130, 116], man2: [136, 136], cad: [86, 140], rod: [124, 142], tob: [126, 182], pie: [138, 186] },
   },
+
   'curl-arana': {
     // Pecho apoyado en banco inclinado, brazos colgando vertical.
     escena: 'banco-arana',
@@ -247,6 +276,24 @@ export const ANIMACIONES: Record<Patron, Animacion> = {
     escena: 'ninguna',
     a: PARADO,
     b: con(PARADO, { man: [118, 64] }),
+  },
+  'curl-polea': {
+    // De frente a la polea baja: igual que un curl, el cable sale del piso.
+    escena: 'ninguna', polea: [172, 186],
+    a: PARADO,
+    b: con(PARADO, { man: [118, 64] }),
+  },
+  'curl-martillo': {
+    // De frente para que se vea la mancuerna parada (pulgares arriba).
+    escena: 'ninguna', frente: true, mancuernaVertical: true,
+    a: FRENTE_PARADO,
+    b: con(FRENTE_PARADO, { man: [86, 58], man2: [114, 58] }),
+  },
+  'curl-martillo-polea': {
+    // Cuerda en la polea baja frente al cuerpo; las dos manos juntas, pulgares arriba.
+    escena: 'ninguna', frente: true, polea: [100, 188], poleaEn: 'manos',
+    a: con(FRENTE_PARADO, { cod: [86, 80], man: [94, 106], cod2: [114, 80], man2: [106, 106] }),
+    b: con(FRENTE_PARADO, { cod: [86, 80], man: [92, 58], cod2: [114, 80], man2: [108, 58] }),
   },
   'ext-triceps-arriba': {
     escena: 'ninguna',
@@ -290,10 +337,28 @@ export const ANIMACIONES: Record<Patron, Animacion> = {
     b: con(FRENTE_PARADO, { cod: [60, 54], man: [36, 56], cod2: [118, 80], man2: [126, 70] }),
   },
   pajaros: {
-    escena: 'ninguna', frente: true, polea: [186, 40],
-    a: con(FRENTE_PARADO, { cab: [100, 56], hom: [86, 66], hom2: [114, 66], cod: [86, 94], man: [88, 120], cod2: [114, 94], man2: [112, 120] }),
-    b: con(FRENTE_PARADO, { cab: [100, 56], hom: [86, 66], hom2: [114, 66], cod: [60, 70], man: [36, 74], cod2: [140, 70], man2: [164, 74] }),
+    // De frente e inclinado ~90°: la cadera queda atrás (más arriba en el dibujo), la cabeza abajo
+    // entre los hombros y los brazos cuelgan; se abren como alas hasta la altura de la espalda.
+    escena: 'ninguna', frente: true, mancuernaVertical: true,
+    a: { cab: [100, 104], hom: [82, 86], hom2: [118, 86], cod: [80, 112], man: [82, 138], cod2: [120, 112], man2: [118, 138],
+      cad: [94, 70], cad2: [106, 70], rod: [78, 128], rod2: [122, 128], tob: [84, 184], tob2: [116, 184], pie: [76, 188], pie2: [124, 188] },
+    b: { cab: [100, 104], hom: [82, 86], hom2: [118, 86], cod: [58, 92], man: [34, 98], cod2: [142, 92], man2: [166, 98],
+      cad: [94, 70], cad2: [106, 70], rod: [78, 128], rod2: [122, 128], tob: [84, 184], tob2: [116, 184], pie: [76, 188], pie2: [124, 188] },
   },
+
+  'pajaros-maquina': {
+    // Peck deck invertido: sentado con el pecho contra el cojín; brazos al frente que se abren hacia atrás.
+    escena: 'respaldo-frente', frente: true,
+    a: con(FRENTE_SENTADO, { cod: [88, 82], man: [94, 80], cod2: [112, 82], man2: [106, 80] }),
+    b: con(FRENTE_SENTADO, { cod: [60, 80], man: [34, 80], cod2: [140, 80], man2: [166, 80] }),
+  },
+  'pajaros-polea': {
+    // De pie entre dos poleas: cada mano toma el cable del lado contrario (cruzados) y abre hacia atrás.
+    escena: 'ninguna', frente: true, polea: [192, 62], polea2: [8, 62],
+    a: con(FRENTE_PARADO, { cod: [96, 72], man: [116, 74], cod2: [104, 72], man2: [84, 74] }),
+    b: con(FRENTE_PARADO, { cod: [60, 64], man: [34, 66], cod2: [140, 64], man2: [166, 66] }),
+  },
+
   apertura: {
     escena: 'ninguna', frente: true,
     a: con(FRENTE_PARADO, { cod: [62, 60], man: [42, 70], cod2: [138, 60], man2: [158, 70] }),
@@ -339,15 +404,33 @@ export const ANIMACIONES: Record<Patron, Animacion> = {
     b: { cab: [100, 38], hom: [100, 58], cod: [100, 86], man: [124, 86], cad: [100, 112], rod: [130, 106], tob: [138, 140], pie: [148, 142] },
   },
   plancha: {
-    escena: 'ninguna',
-    a: { cab: [44, 140], hom: [56, 150], cod: [56, 178], man: [76, 180], cad: [110, 158], rod: [140, 168], tob: [172, 178], pie: [176, 188] },
-    b: { cab: [44, 139], hom: [56, 149], cod: [56, 178], man: [76, 180], cad: [110, 155], rod: [140, 167], tob: [172, 178], pie: [176, 188] },
+    // Sobre antebrazos, codos bajo los hombros, cuerpo en línea recta de cabeza a talones.
+    // Es isométrica: solo "respira" un poco para que se note que se sostiene.
+    escena: 'tapete',
+    a: { cab: [42, 150], hom: [60, 156], cod: [60, 182], man: [86, 183], cad: [114, 168], rod: [142, 174], tob: [170, 180], pie: [176, 188] },
+    b: { cab: [42, 149], hom: [60, 155], cod: [60, 182], man: [86, 183], cad: [114, 166], rod: [142, 173], tob: [170, 180], pie: [176, 188] },
   },
+  'plancha-toque': {
+    // Plancha alta (brazos estirados). Una mano sube a tocar el hombro contrario; la otra sostiene.
+    escena: 'tapete',
+    a: { cab: [42, 132], hom: [60, 140], cod: [60, 162], man: [60, 184], cod2: [64, 162], man2: [64, 184], cad: [114, 158], rod: [142, 170], tob: [170, 180], pie: [176, 188] },
+    b: { cab: [42, 132], hom: [60, 140], cod: [80, 152], man: [66, 142], cod2: [64, 162], man2: [64, 184], cad: [114, 158], rod: [142, 170], tob: [170, 180], pie: [176, 188] },
+  },
+  'crunch-inverso': {
+    // Acostado en el banco, manos sujetando el banco detrás de la cabeza.
+    // Rodillas a 90° → las lleva al pecho despegando la cadera del banco.
+    escena: 'banco',
+    a: { cab: [40, 142], hom: [56, 146], cod: [38, 132], man: [28, 150], cad: [104, 148], rod: [112, 116], tob: [140, 118], pie: [146, 112] },
+    b: { cab: [40, 142], hom: [56, 146], cod: [38, 132], man: [28, 150], cad: [94, 134], rod: [80, 100], tob: [106, 92], pie: [112, 86] },
+  },
+
   'plancha-lateral': {
-    escena: 'ninguna',
-    a: { cab: [44, 138], hom: [56, 150], cod: [58, 180], man: [80, 182], cad: [110, 170], rod: [140, 176], tob: [172, 182], pie: [178, 188] },
-    b: { cab: [44, 136], hom: [56, 150], cod: [58, 180], man: [80, 182], cad: [110, 154], rod: [140, 166], tob: [172, 180], pie: [178, 188] },
+    // De lado sobre un antebrazo, cadera arriba y cuerpo recto; el otro brazo apunta al techo.
+    escena: 'tapete',
+    a: { cab: [44, 134], hom: [58, 150], cod: [58, 182], man: [80, 183], cod2: [62, 124], man2: [64, 98], cad: [112, 166], rod: [142, 176], tob: [172, 182], pie: [178, 188] },
+    b: { cab: [44, 133], hom: [58, 149], cod: [58, 182], man: [80, 183], cod2: [62, 123], man2: [64, 97], cad: [112, 164], rod: [142, 175], tob: [172, 182], pie: [178, 188] },
   },
+
   'dead-bug': {
     // Boca arriba, brazos al techo y rodillas a 90°. Baja el brazo de un lado (gris, lado lejano)
     // y la pierna del otro lado (blanca) sin despegar la espalda.

@@ -94,14 +94,14 @@ export const EJERCICIOS: Ejercicio[] = [
     ['pecho'], ['deltoide-frontal'], ['+Codos fijos semiflexionados', '+Estira abajo', '-No bajes de más'], { notas: ['Abre en arco', 'Cierra como abrazo'] }),
 
   // ───────── ESPALDA ─────────
-  e('jalon-pecho', 'Jalón al pecho', 'esp-vertical', 'compuesto', ['jalon-pecho'], 'jalon',
-    ['dorsal'], ['biceps', 'espalda-media'], ['+Lleva la barra al pecho', '+Codos hacia abajo', '-No te balancees']),
+  e('jalon-pecho', 'Jalón al pecho', 'esp-vertical', 'compuesto', ['jalon-pecho'], 'jalon-frente',
+    ['dorsal'], ['biceps', 'espalda-media'], ['+Lleva la barra al pecho', '+Codos hacia abajo', '-No te balancees'], { notas: ['Agarre ancho', 'Barra al pecho alto'] }),
   e('jalon-neutro', 'Jalón con agarre neutro', 'esp-vertical', 'compuesto', ['jalon-pecho'], 'jalon',
-    ['dorsal'], ['biceps'], ['+Codos pegados al cuerpo', '+Pecho arriba', '-No jales con los brazos']),
-  e('jalon-articulado', 'Jalón con brazo articulado', 'esp-vertical', 'compuesto', ['jalon-articulado'], 'jalon',
+    ['dorsal'], ['biceps'], ['+Codos pegados al cuerpo', '+Pecho arriba', '-No jales con los brazos'], { notas: ['Palmas viéndose', 'Palmas viéndose'] }),
+  e('jalon-articulado', 'Jalón con brazo articulado', 'esp-vertical', 'compuesto', ['jalon-articulado'], 'jalon-maquina',
     ['dorsal'], ['biceps', 'espalda-media'], ['+Un brazo a la vez si se puede', '+Codo hacia la cadera', '-No te balancees']),
-  e('dominadas-asistidas', 'Dominadas asistidas', 'esp-vertical', 'compuesto', ['dominadas-asistidas'], 'jalon',
-    ['dorsal'], ['biceps', 'espalda-media'], ['+Pecho a la barra', '+Baja completo', '-No uses impulso']),
+  e('dominadas-asistidas', 'Dominadas asistidas', 'esp-vertical', 'compuesto', ['dominadas-asistidas'], 'dominada',
+    ['dorsal'], ['biceps', 'espalda-media'], ['+Pecho a la barra', '+Baja completo', '-No uses impulso'], { notas: ['Rodillas en el cojín', 'Barbilla sobre la barra'] }),
   e('remo-polea', 'Remo en polea baja', 'esp-horizontal', 'compuesto', ['remo-polea'], 'remo',
     ['espalda-media', 'dorsal'], ['biceps', 'deltoide-posterior'], ['+Codos hacia atrás', '+Junta escápulas', '-No te eches atrás'], { notas: ['Agarre cerrado (V)', 'Agarre cerrado (V)'] }),
   e('remo-mancuerna', 'Remo con mancuerna a una mano', 'esp-horizontal', 'compuesto', ['mancuernas'], 'remo-inclinado',
@@ -115,7 +115,7 @@ export const EJERCICIOS: Ejercicio[] = [
   e('pullover-polea', 'Pullover en polea', 'esp-extra', 'aislamiento', ['polea'], 'pullover',
     ['dorsal'], ['triceps'], ['+Brazos casi rectos', '+Lleva la barra a los muslos', '-No dobles los codos']),
   e('jalon-un-brazo', 'Jalón a un brazo en polea', 'esp-extra', 'accesorio', ['polea'], 'jalon',
-    ['dorsal'], ['biceps'], ['+Codo hacia la cadera', '+Estira arriba', '-No gires el torso']),
+    ['dorsal'], ['biceps'], ['+Codo hacia la cadera', '+Estira arriba', '-No gires el torso'], { notas: ['Una mano', 'Luego cambia de mano'] }),
 
   // ───────── HOMBRO ─────────
   e('press-militar-mancuernas', 'Press militar con mancuernas', 'hombro-press', 'compuesto', ['mancuernas'], 'press-vertical',
@@ -126,27 +126,27 @@ export const EJERCICIOS: Ejercicio[] = [
     ['deltoide-lateral'], ['trapecio'], ['+Codos guían el movimiento', '+Hasta la altura del hombro', '-No balancees']),
   e('elevacion-lateral-polea', 'Elevación lateral en polea', 'hombro-lateral', 'aislamiento', ['polea'], 'elev-lateral-una',
     ['deltoide-lateral'], [], ['+Polea por detrás del cuerpo', '+Sube controlado', '-No encojas el hombro']),
-  e('peck-deck-invertido', 'Peck deck invertido', 'delt-posterior', 'aislamiento', ['peck-deck-inv'], 'pajaros',
-    ['deltoide-posterior'], ['espalda-media'], ['+Brazos casi rectos', '+Abre hacia atrás', '-No juntes escápulas de más']),
+  e('peck-deck-invertido', 'Peck deck invertido', 'delt-posterior', 'aislamiento', ['peck-deck-inv'], 'pajaros-maquina',
+    ['deltoide-posterior'], ['espalda-media'], ['+Brazos casi rectos', '+Abre hacia atrás', '-No juntes escápulas de más'], { notas: ['Pecho al cojín', 'Abre hacia atrás'] }),
   e('face-pull', 'Face pull en polea', 'delt-posterior', 'aislamiento', ['polea'], 'face-pull',
     ['deltoide-posterior'], ['trapecio', 'espalda-media'], ['+Cuerda a la frente', '+Abre los codos', '-No te eches atrás']),
   e('pajaros', 'Pájaros con mancuernas', 'delt-posterior', 'aislamiento', ['mancuernas'], 'pajaros',
-    ['deltoide-posterior'], ['espalda-media'], ['+Torso inclinado', '+Abre hacia los lados', '-No uses impulso']),
+    ['deltoide-posterior'], ['espalda-media'], ['+Torso inclinado', '+Abre hacia los lados', '-No uses impulso'], { notas: ['Inclinado al frente', 'Abre como alas'] }),
 
   // ───────── BRAZO ─────────
   e('curl-inclinado', 'Curl inclinado con mancuernas', 'biceps', 'aislamiento', ['mancuernas'], 'curl-inclinado',
     ['biceps'], ['antebrazo'], ['+Brazos colgando atrás', '+Sube sin mover el codo', '-No balancees'], { angulo: 'estirado' }),
   e('curl-polea-detras', 'Curl en polea por detrás', 'biceps', 'aislamiento', ['polea'], 'curl-detras',
-    ['biceps'], ['antebrazo'], ['+Paso al frente', '+Codo detrás del cuerpo', '-No adelantes el codo'], { angulo: 'estirado' }),
+    ['biceps'], ['antebrazo'], ['+Paso al frente', '+Codo detrás del cuerpo', '-No adelantes el codo'], { angulo: 'estirado', notas: ['Codo atrás del cuerpo', 'Codo atrás del cuerpo'] }),
   e('curl-predicador', 'Curl predicador con mancuerna', 'biceps', 'aislamiento', ['mancuernas'], 'curl-predicador',
-    ['biceps'], ['antebrazo'], ['+Axila pegada al banco', '+Baja completo', '-No despegues el codo'], { angulo: 'acortado' }),
+    ['biceps'], ['antebrazo'], ['+Axila pegada al banco', '+Baja completo', '-No despegues el codo'], { angulo: 'acortado', notas: ['Brazo sobre el cojín', 'Brazo sobre el cojín'] }),
   e('curl-barra', 'Curl con barra', 'biceps', 'aislamiento', ['rack'], 'curl',
     ['biceps'], ['antebrazo'], ['+Codos pegados', '+Sube y baja lento', '-No balancees'], { angulo: 'medio' }),
-  e('curl-polea', 'Curl en polea con barra', 'biceps', 'aislamiento', ['polea'], 'curl',
+  e('curl-polea', 'Curl en polea con barra', 'biceps', 'aislamiento', ['polea'], 'curl-polea',
     ['biceps'], ['antebrazo'], ['+Codos pegados', '+Aprieta arriba', '-No te eches atrás'], { angulo: 'medio' }),
-  e('curl-martillo', 'Curl martillo', 'biceps', 'aislamiento', ['mancuernas'], 'curl',
+  e('curl-martillo', 'Curl martillo', 'biceps', 'aislamiento', ['mancuernas'], 'curl-martillo',
     ['biceps', 'antebrazo'], [], ['+Palmas viéndose', '+Codos pegados', '-No balancees'], { notas: ['Palmas viéndose', 'Palmas viéndose'], angulo: 'neutro' }),
-  e('curl-cuerda', 'Curl martillo en polea con cuerda', 'biceps', 'aislamiento', ['polea'], 'curl',
+  e('curl-cuerda', 'Curl martillo en polea con cuerda', 'biceps', 'aislamiento', ['polea'], 'curl-martillo-polea',
     ['biceps', 'antebrazo'], [], ['+Palmas viéndose', '+Aprieta arriba', '-No despegues codos'], { notas: ['Palmas viéndose', 'Palmas viéndose'], angulo: 'neutro' }),
 
   e('ext-polea-arriba', 'Extensión de tríceps sobre la cabeza en polea', 'triceps', 'aislamiento', ['polea'], 'ext-triceps-polea',
@@ -181,13 +181,13 @@ export const EJERCICIOS: Ejercicio[] = [
   e('elev-piernas-tapete', 'Elevación de piernas acostado', 'abs-flexion', 'aislamiento', ['tapete'], 'elev-piernas',
     ['abdomen'], [], ['+Espalda baja pegada', '+Baja lento', '-No despegues la lumbar']),
   e('plancha', 'Plancha', 'abs-antiext', 'aislamiento', ['tapete'], 'plancha',
-    ['abdomen'], ['gluteo'], ['+Cuerpo en línea recta', '+Aprieta glúteo', '-No subas la cadera'], { porTiempo: true }),
+    ['abdomen'], ['gluteo'], ['+Cuerpo en línea recta', '+Aprieta glúteo', '-No subas la cadera'], { porTiempo: true, notas: ['Cuerpo recto ⏱', 'Aguanta sin bajar cadera'] }),
   e('dead-bug', 'Dead bug', 'abs-antiext', 'aislamiento', ['tapete'], 'dead-bug',
     ['abdomen'], [], ['+Lumbar pegada al piso', '+Brazo y pierna contrarios', '-No despegues la espalda'], { notas: ['Brazo y pierna opuestos', 'Ahora el otro lado'] }),
   e('pallof', 'Pallof press en polea', 'abs-rotacion', 'aislamiento', ['polea'], 'pallof',
     ['oblicuos', 'abdomen'], [], ['+De lado a la polea', '+Empuja al frente', '-No dejes que te gire']),
   e('plancha-lateral', 'Plancha lateral', 'abs-rotacion', 'aislamiento', ['tapete'], 'plancha-lateral',
-    ['oblicuos'], ['abdomen'], ['+Cadera arriba', '+Cuerpo en línea', '-No te hundas'], { porTiempo: true }),
+    ['oblicuos'], ['abdomen'], ['+Cadera arriba', '+Cuerpo en línea', '-No te hundas'], { porTiempo: true, notas: ['De lado · cadera arriba', 'Aguanta ⏱'] }),
   e('lenador', 'Leñador en polea', 'abs-rotacion', 'aislamiento', ['polea'], 'lenador',
     ['oblicuos'], ['abdomen'], ['+Gira desde el torso', '+Brazos casi rectos', '-No jales con los brazos']),
   // ───────── VARIEDAD EXTRA (2026-12-08) ─────────
@@ -241,7 +241,7 @@ export const EJERCICIOS: Ejercicio[] = [
 
   // Espalda
   e('jalon-supino', 'Jalón con agarre cerrado supino', 'esp-vertical', 'compuesto', ['jalon-pecho'], 'jalon',
-    ['dorsal'], ['biceps'], ['+Palmas hacia ti', '+Barra al pecho', '-No te balancees']),
+    ['dorsal'], ['biceps'], ['+Palmas hacia ti', '+Barra al pecho', '-No te balancees'], { notas: ['Cerrado · palmas a ti', 'Cerrado · palmas a ti'] }),
   e('remo-polea-ancho', 'Remo en polea agarre ancho', 'esp-horizontal', 'compuesto', ['remo-polea'], 'remo',
     ['espalda-media', 'deltoide-posterior'], ['dorsal', 'biceps'], ['+Codos abiertos', '+Junta escápulas', '-No te eches atrás'], { notas: ['Agarre ancho', 'Codos abiertos'] }),
   e('remo-polea-unilateral', 'Remo a una mano en polea', 'esp-horizontal', 'accesorio', ['polea', 'remo-polea'], 'remo',
@@ -262,12 +262,12 @@ export const EJERCICIOS: Ejercicio[] = [
     ['deltoide-lateral'], [], ['+Polea baja del lado contrario', '+Sube controlado', '-No inclines el torso']),
   e('remo-menton-polea', 'Remo al mentón en polea', 'hombro-lateral', 'accesorio', ['polea'], 'remo-menton',
     ['deltoide-lateral', 'trapecio'], [], ['+Agarre abierto', '+Codos guían hacia arriba', '-No subas arriba del hombro'], { notas: ['Codos arriba', 'Baja controlado'] }),
-  e('pajaros-polea', 'Pájaros en polea cruzada', 'delt-posterior', 'aislamiento', ['polea'], 'pajaros',
-    ['deltoide-posterior'], ['espalda-media'], ['+Cables cruzados', '+Abre hacia los lados', '-No jales con la espalda']),
+  e('pajaros-polea', 'Pájaros en polea cruzada', 'delt-posterior', 'aislamiento', ['polea'], 'pajaros-polea',
+    ['deltoide-posterior'], ['espalda-media'], ['+Cables cruzados', '+Abre hacia los lados', '-No jales con la espalda'], { notas: ['Cables cruzados', 'Abre hacia atrás'] }),
 
   // Brazo
   e('curl-concentrado', 'Curl concentrado', 'biceps', 'aislamiento', ['mancuernas'], 'curl-concentrado',
-    ['biceps'], [], ['+Codo apoyado en el muslo', '+Aprieta arriba', '-No muevas el hombro'], { angulo: 'acortado' }),
+    ['biceps'], [], ['+Codo apoyado en el muslo', '+Aprieta arriba', '-No muevas el hombro'], { angulo: 'acortado', notas: ['Codo en el muslo', 'Codo en el muslo'] }),
   e('curl-arana', 'Curl araña en banco inclinado', 'biceps', 'aislamiento', ['mancuernas'], 'curl-arana',
     ['biceps'], [], ['+Pecho apoyado en el banco', '+Brazos colgando', '-No balancees'], { angulo: 'acortado' }),
   e('curl-zottman', 'Curl Zottman', 'biceps', 'aislamiento', ['mancuernas'], 'curl',
@@ -284,12 +284,12 @@ export const EJERCICIOS: Ejercicio[] = [
     ['antebrazo'], [], ['+Palmas hacia abajo', '+Rango completo', '-No uses impulso']),
 
   // Abdomen
-  e('crunch-inverso', 'Crunch inverso en banco', 'abs-flexion', 'aislamiento', ['banco-abdomen', 'tapete'], 'elev-piernas',
-    ['abdomen'], [], ['+Sube la cadera del banco', '+Baja lento', '-No uses impulso']),
+  e('crunch-inverso', 'Crunch inverso en banco', 'abs-flexion', 'aislamiento', ['banco-abdomen', 'tapete'], 'crunch-inverso',
+    ['abdomen'], [], ['+Sube la cadera del banco', '+Baja lento', '-No uses impulso'], { notas: ['Rodillas al pecho', 'Baja lento'] }),
   e('russian-twist', 'Giro ruso con mancuerna', 'abs-rotacion', 'aislamiento', ['mancuernas', 'tapete'], 'crunch',
     ['oblicuos'], ['abdomen'], ['+Torso inclinado atrás', '+Gira de lado a lado', '-No redondees la espalda'], { notas: ['Gira a un lado ↔', 'Gira al otro lado ↔'] }),
-  e('plancha-toque-hombro', 'Plancha con toque de hombro', 'abs-antiext', 'aislamiento', ['tapete'], 'plancha',
-    ['abdomen', 'oblicuos'], [], ['+Pies abiertos', '+Cadera quieta', '-No gires la cadera'], { porTiempo: true }),
+  e('plancha-toque-hombro', 'Plancha con toque de hombro', 'abs-antiext', 'aislamiento', ['tapete'], 'plancha-toque',
+    ['abdomen', 'oblicuos'], [], ['+Pies abiertos', '+Cadera quieta', '-No gires la cadera'], { porTiempo: true, notas: ['Toca el hombro contrario', 'Cambia de mano'] }),
 ];
 
 export const POR_ID = new Map(EJERCICIOS.map((x) => [x.id, x]));
