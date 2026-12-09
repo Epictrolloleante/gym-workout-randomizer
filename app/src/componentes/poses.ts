@@ -211,11 +211,15 @@ export const ANIMACIONES: Record<Patron, Animacion> = {
     b: con(SENTADO, { cab: [98, 58], cod: [86, 98], man: [100, 76] }),
   },
   dominada: {
-    // Dominada asistida: rodillas en el cojín, manos en la barra; el cuerpo sube hasta pasar la barbilla.
-    escena: 'barra-dominadas',
-    a: { cab: [112, 60], hom: [100, 78], cod: [102, 58], man: [104, 38], cad: [98, 132], rod: [102, 162], tob: [76, 170], pie: [70, 164] },
-    b: { cab: [112, 34], hom: [100, 52], cod: [82, 60], man: [104, 38], cad: [98, 106], rod: [102, 136], tob: [76, 144], pie: [70, 138] },
+    // Máquina de dominadas asistidas, de frente: barra ancha arriba (como la del jalón) y de rodillas
+    // en un cojín que corre por un riel y empuja hacia arriba. El cuerpo sube hasta pasar la barbilla.
+    escena: 'barra-dominadas', frente: true,
+    a: { cab: [100, 64], hom: [86, 84], hom2: [114, 84], cod: [66, 62], man: [58, 38], cod2: [134, 62], man2: [142, 38],
+      cad: [92, 136], cad2: [108, 136], rod: [90, 168], rod2: [110, 168], tob: [90, 176], tob2: [110, 176], pie: [88, 178], pie2: [112, 178] },
+    b: { cab: [100, 30], hom: [86, 50], hom2: [114, 50], cod: [60, 66], man: [58, 38], cod2: [140, 66], man2: [142, 38],
+      cad: [92, 102], cad2: [108, 102], rod: [90, 134], rod2: [110, 134], tob: [90, 142], tob2: [110, 142], pie: [88, 144], pie2: [112, 144] },
   },
+
   pullover: {
     escena: 'ninguna', polea: [196, 4],
     a: con(PARADO, { cab: [112, 36], hom: [106, 56], cad: [96, 108], cod: [128, 38], man: [150, 24] }),

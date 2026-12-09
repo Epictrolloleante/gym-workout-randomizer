@@ -87,7 +87,7 @@ function EscenaSvg({ escena }: { escena: Escena }) {
         </g>
       );
     case 'barra-dominadas':
-      return <g fill={c}><rect x="62" y="32" width="92" height="7" rx="3" /><rect x="60" y="32" width="7" height="157" /><rect x="150" y="32" width="7" height="157" /></g>;
+      return <g fill={c}><rect x="40" y="35" width="120" height="6" rx="3" /><rect x="30" y="30" width="7" height="159" /><rect x="163" y="30" width="7" height="159" /></g>;
     case 'respaldo-frente':
       return <g fill={c}><rect x="78" y="44" width="44" height="90" rx="4" opacity="0.6" /><rect x="70" y="134" width="60" height="9" rx="3" /><rect x="96" y="143" width="8" height="45" /></g>;
     case 'maquina-frente':
@@ -180,10 +180,11 @@ export function Animacion({ ejercicio, activa = true, className }: { ejercicio: 
         </g>
       )}
       {ejercicio.patron === 'dominada' && (
-        // Cojín de la máquina asistida bajo las rodillas; sube y baja con el cuerpo.
+        // Cojín bajo las rodillas sobre su riel; sube y baja con el cuerpo.
         <g fill="#52525b">
-          <rect x={p.rod[0] - 16} y={p.rod[1] + 5} width="32" height="7" rx="3" />
-          <rect x={p.rod[0] - 3} y={p.rod[1] + 12} width="6" height={Math.max(0, 189 - p.rod[1] - 12)} />
+          <rect x={(p.rod[0] + p.rod2[0]) / 2 - 24} y={p.rod[1] + 5} width="48" height="8" rx="3" />
+          <rect x={(p.rod[0] + p.rod2[0]) / 2 - 3} y={p.rod[1] + 13} width="6" height={Math.max(0, 189 - p.rod[1] - 13)} />
+          <line x1={p.man[0] - 8} y1={p.man[1]} x2={p.man2[0] + 8} y2={p.man2[1]} stroke="#ef4444" strokeWidth="5" strokeLinecap="round" />
         </g>
       )}
       {frente && (
