@@ -83,16 +83,16 @@ const TORSO_INCLINADO = con(PARADO, {
 
 export const ANIMACIONES: Record<Patron, Animacion> = {
   prensa: {
-    // Prensa 45°: recostado en el respaldo, empuja la plataforma en diagonal.
+    // Prensa 45°: recostado en el respaldo reclinado, la plataforma sube y baja por un riel a 45°.
     escena: 'prensa',
-    a: { cab: [34, 88], hom: [46, 104], cod: [62, 132], man: [76, 146], cad: [72, 146], rod: [98, 106], tob: [128, 126], pie: [136, 120] },
-    b: { cab: [34, 88], hom: [46, 104], cod: [62, 132], man: [76, 146], cad: [72, 146], rod: [106, 114], tob: [144, 90], pie: [152, 84] },
+    a: { cab: [28, 100], hom: [41, 115], cod: [47, 143], man: [67, 159], cad: [82, 150], rod: [84, 110], tob: [120, 121], pie: [117, 109] },
+    b: { cab: [28, 100], hom: [41, 115], cod: [47, 143], man: [67, 159], cad: [82, 150], rod: [104, 117], tob: [139, 102], pie: [136, 90] },
   },
   'pantorrilla-prensa': {
     // En la prensa con piernas casi estiradas: solo se mueve el tobillo (empuja con la punta).
     escena: 'prensa',
-    a: { cab: [34, 88], hom: [46, 104], cod: [62, 132], man: [76, 146], cad: [72, 146], rod: [106, 114], tob: [144, 90], pie: [146, 80] },
-    b: { cab: [34, 88], hom: [46, 104], cod: [62, 132], man: [76, 146], cad: [72, 146], rod: [106, 114], tob: [144, 90], pie: [156, 82] },
+    a: { cab: [28, 100], hom: [41, 115], cod: [47, 143], man: [67, 159], cad: [82, 150], rod: [104, 117], tob: [139, 102], pie: [134, 92] },
+    b: { cab: [28, 100], hom: [41, 115], cod: [47, 143], man: [67, 159], cad: [82, 150], rod: [104, 117], tob: [139, 102], pie: [142, 87] },
   },
 
 

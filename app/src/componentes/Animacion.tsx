@@ -62,13 +62,13 @@ function EscenaSvg({ escena }: { escena: Escena }) {
     case 'maquina-abdomen':
       return <g fill={c}><rect x="66" y="136" width="58" height="8" rx="3" /><rect x="84" y="52" width="8" height="88" rx="3" /><rect x="92" y="144" width="6" height="44" /><path d="M88 56 L118 70 L116 76 L86 62z" opacity="0.8" /></g>;
     case 'prensa':
+      // Prensa 45°: respaldo reclinado con asiento bajo, riel diagonal y marco.
       return (
         <g fill={c} stroke={c}>
-          <line x1="28" y1="78" x2="62" y2="152" strokeWidth="9" strokeLinecap="round" />
-          <rect x="58" y="148" width="34" height="8" rx="3" stroke="none" />
-          <rect x="70" y="156" width="8" height="32" stroke="none" />
-          <line x1="124" y1="152" x2="174" y2="50" strokeWidth="4" opacity="0.7" />
-          <rect x="140" y="120" width="8" height="68" stroke="none" opacity="0.7" />
+          <line x1="24" y1="112" x2="78" y2="157" strokeWidth="9" strokeLinecap="round" />
+          <line x1="78" y1="157" x2="98" y2="157" strokeWidth="7" strokeLinecap="round" />
+          <rect x="78" y="160" width="7" height="29" stroke="none" />
+          <line x1="34" y1="122" x2="40" y2="189" strokeWidth="5" />
         </g>
       );
     case 'banco-declinado':
@@ -208,7 +208,35 @@ export function Animacion({ ejercicio, activa = true, className, angulo }: {
         </g>
       )}
       {['prensa', 'pantorrilla-prensa'].includes(ejercicio.patron) && (
-        <rect x="-4" y="-20" width="8" height="40" rx="2" fill={COLOR_IMPLEMENTO} transform={`translate(${p.pie[0] + 4} ${p.pie[1] - 2}) rotate(40)`} />
+        // Riel diagonal por donde pasa la plataforma (sale de las poses reales) y la plataforma
+        // perpendicular a él, bajo las plantas.
+        (() => {
+          const pl = (q: Pose3): Punto => {
+            const a = proyectar(q.tob, GRADOS, ELEV), b = proyectar(q.pie, GRADOS, ELEV);
+            return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+          };
+          const A = pl(pa3), B = pl(pb3), C: Punto = [(p.tob[0] + p.pie[0]) / 2, (p.tob[1] + p.pie[1]) / 2];
+          let u: Punto = [B[0] - A[0], B[1] - A[1]];
+          const L = Math.hypot(u[0], u[1]) || 1;
+          u = L > 4 ? [u[0] / L, u[1] / L] : [Math.SQRT1_2, -Math.SQRT1_2];
+          const n: Punto = [-u[1], u[0]]; // hacia abajo-derecha: detrás de la plataforma
+          const o = 13;
+          const r0: Punto = [A[0] - u[0] * 30 + n[0] * o, A[1] - u[1] * 30 + n[1] * o];
+          const r1: Punto = [B[0] + u[0] * 34 + n[0] * o, B[1] + u[1] * 34 + n[1] * o];
+          const ang = (Math.atan2(u[1], u[0]) * 180) / Math.PI;
+          return (
+            <g>
+              <g stroke="#52525b" strokeLinecap="round">
+                <line x1={r0[0]} y1={r0[1]} x2={r1[0]} y2={r1[1]} strokeWidth="5" />
+                <line x1={r0[0]} y1={r0[1]} x2={r0[0]} y2="189" strokeWidth="5" />
+                <line x1={r1[0]} y1={r1[1]} x2={r1[0]} y2="189" strokeWidth="5" />
+                <line x1={C[0] + n[0] * 6} y1={C[1] + n[1] * 6} x2={C[0] + n[0] * o} y2={C[1] + n[1] * o} strokeWidth="6" />
+              </g>
+              <rect x="-2.5" y="-20" width="5" height="40" rx="2" fill={COLOR_IMPLEMENTO}
+                transform={`translate(${C[0] + n[0] * 6} ${C[1] + n[1] * 6}) rotate(${ang})`} />
+            </g>
+          );
+        })()
       )}
       {imp === 'polea' && anim.barraEntreManos && (
         <line x1={p.man[0] - 10} y1={p.man[1]} x2={p.man2[0] + 10} y2={p.man2[1]} stroke={COLOR_IMPLEMENTO} strokeWidth="5" strokeLinecap="round" />

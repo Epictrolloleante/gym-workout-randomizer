@@ -89,3 +89,7 @@ Al abrir un ejercicio (detalle en la rutina o tocando una tarjeta del Catálogo)
 - La profundidad de cada pieza toma en cuenta la elevación de la cámara (vista desde arriba: lo más alto queda al frente).
 - Cada hombro es una tapa redonda que va siempre encima del torso, salvo el hombro lejano en vistas casi de perfil. Así el brazo sale del hombro y el borde del torso no lo tapa.
 - Cruces en polea y peck deck se ven de frente (ángulo 0, elevación 18) para que ambos lados se vean iguales.
+
+### Prensa
+
+Es la prensa de 45° (la más común): respaldo reclinado, asiento bajo y plataforma en un riel diagonal. El riel se dibuja a partir de la trayectoria real de los pies (entre la pose A y la B), así la plataforma nunca se sale de él y queda perpendicular al riel, bajo las plantas.
