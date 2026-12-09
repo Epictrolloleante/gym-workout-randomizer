@@ -122,7 +122,8 @@ function implemento(ej: Ejercicio, tienePolea: boolean): Implemento {
 }
 
 export function Animacion({ ejercicio, activa = true, className }: { ejercicio: Ejercicio; activa?: boolean; className?: string }) {
-  const anim = ANIMACIONES[ejercicio.patron];
+  // Respaldo por si llega un patrón desconocido (datos viejos): mejor un monito quieto que una pantalla en blanco.
+  const anim = ANIMACIONES[ejercicio.patron] ?? ANIMACIONES.encogimiento;
   const [t, subiendoAnim] = useFase(activa && POSE_FIJA === null);
   const subiendo = POSE_FIJA !== null ? POSE_FIJA < 0.5 : subiendoAnim;
   const nota = ejercicio.notas?.[subiendo ? 0 : 1];
