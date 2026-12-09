@@ -79,6 +79,7 @@ Leyenda: `[x]` hecho · `[~]` en progreso · `[ ]` pendiente
 - [x] Jalón cerrado/articulado de frente, crunch y press en banco declinado, pájaros renombrado a «elevación posterior» — 2026-12-09
 - [x] Visor con varias perspectivas (Original/Frente/¾/Lado/Atrás + arrastrar para girar) con monito 3D; elevación posterior hecha en 3D — 2026-12-09
 - [x] 3D de poleas: maneral único con manos juntas (V) o al ancho, brazos al frente, torre de la polea; remo en polea con brazos estirados; face pull con codos abiertos — 2026-12-09
+- [x] Monito con más detalle: volumen, manos, pies y cara, músculo trabajado pintado sobre el cuerpo; implementos en azul — 2026-12-09
 - [ ] Escenas específicas por máquina (hack, sentadilla perfecta)
 
 ### 1.5 Entrega

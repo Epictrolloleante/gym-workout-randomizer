@@ -30,6 +30,16 @@ Para máquinas específicas (sentadilla perfecta, hack, brazo articulado, rodill
 - Un patrón sirve para muchas variantes (ej. "sentadilla" sirve para barra, Smith, hack y sentadilla perfecta).
 - Patrones previstos: sentadilla, bisagra (rumano), hip thrust, zancada, extensión de rodilla, curl femoral, pantorrilla, press horizontal, press inclinado, press vertical, apertura, remo, jalón vertical, pullover, curl, extensión de tríceps sobre la cabeza, pushdown, elevación lateral, pájaros, crunch, plancha.
 
+### Cuerpo detallado (`componentes/cuerpo.tsx`)
+
+El mismo cuerpo se usa en el dibujo original y en todas las vistas 3D (el original es el monito 3D visto exactamente de lado o de frente):
+
+- **Volumen**: extremidades que se angostan (muslo > pantorrilla, brazo > antebrazo), tronco ancho, contorno oscuro para separar piezas que se cruzan.
+- **Manos, pies y cara**: puño al final del antebrazo, pie con forma, ojos y nariz que indican hacia dónde mira (se calcula con hacia dónde apuntan los pies).
+- **Músculo trabajado sobre el cuerpo**: principales en rojo (brillan más al contraer), de apoyo en ámbar, en su lugar real (pecho al frente, dorsal a los costados, bíceps del lado al que dobla el brazo, cuádriceps del lado contrario a la pierna doblada…). Un músculo solo se pinta si esa cara del cuerpo mira hacia quien ve.
+- **Implementos en azul** (barra, mancuernas, manerales, rodillos) para no confundirlos con el rojo de los músculos; el badge de notas sigue rojo.
+- Las piezas se ordenan por profundidad (lo lejano primero) para que se tapen bien desde cualquier ángulo.
+
 ### Varias perspectivas (monito 3D)
 
 Al abrir un ejercicio (detalle en la rutina o tocando una tarjeta del Catálogo) hay botones **Original · Frente · ¾ · Lado · Atrás** y se puede **arrastrar el dibujo para girarlo**.

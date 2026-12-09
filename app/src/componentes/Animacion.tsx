@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { Ejercicio } from '../data/tipos';
 import { ANIMACIONES, type Animacion as Anim, type Articulacion, type Escena, type Pose, type Punto } from './poses';
 import { animacion3D, interpolar3, proyectar, punto3D, type P3, type Pose3 } from './tresd';
+import { COLOR_IMPLEMENTO, Cuerpo } from './cuerpo';
 
 const PERIODO_MS = 2400;
 
@@ -10,20 +11,6 @@ const POSE_FIJA = (() => {
   const v = new URLSearchParams(location.search).get('pose');
   return v === null ? null : Math.min(1, Math.max(0, Number(v)));
 })();
-
-const HUESOS: [Articulacion, Articulacion][] = [
-  ['hom', 'cad'], ['cad', 'rod'], ['rod', 'tob'], ['tob', 'pie'],
-];
-/** El brazo visible se dibuja al final con contorno para que no se pierda sobre el torso. */
-const BRAZO: [Articulacion, Articulacion][] = [['hom', 'cod'], ['cod', 'man']];
-const HUESOS_LEJOS: [Articulacion, Articulacion][] = [
-  ['hom2', 'cod2'], ['cod2', 'man2'], ['cad2', 'rod2'], ['rod2', 'tob2'], ['tob2', 'pie2'],
-];
-
-const PIERNAS: [Articulacion, Articulacion][] = [
-  ['cad', 'rod'], ['rod', 'tob'], ['tob', 'pie'], ['cad2', 'rod2'], ['rod2', 'tob2'], ['tob2', 'pie2'],
-];
-const esPierna = (x: Articulacion, y: Articulacion) => PIERNAS.some(([a, b]) => a === x && b === y);
 
 /** Completa el lado lejano copiando el visible con un desfase (vista lateral) o tal cual (vista frontal). */
 function completar(p: Pose, frente: boolean): Required<Pose> {
@@ -39,14 +26,6 @@ function completar(p: Pose, frente: boolean): Required<Pose> {
     tob2: p.tob2 ?? off(p.tob),
     pie2: p.pie2 ?? off(p.pie),
   } as Required<Pose>;
-}
-
-function interpolar(a: Required<Pose>, b: Required<Pose>, t: number): Required<Pose> {
-  const r = {} as Required<Pose>;
-  for (const k of Object.keys(a) as Articulacion[]) {
-    r[k] = [a[k][0] + (b[k][0] - a[k][0]) * t, a[k][1] + (b[k][1] - a[k][1]) * t];
-  }
-  return r;
 }
 
 /** Devuelve [fase 0..1..0, va subiendo]. */
@@ -157,15 +136,17 @@ export function Animacion({ ejercicio, activa = true, className, angulo }: {
   }
   const frente = !!anim.frente;
   const fase = POSE_FIJA ?? (activa ? t : 0.5);
-  const p = interpolar(completar(anim.a, frente), completar(anim.b, frente), fase);
-  const imp = implemento(ejercicio, !!anim.polea);
-  if (imp === 'barra' && anim.barraHombros) {
-    // Manos sujetando la barra sobre la espalda alta.
-    p.cod = [p.hom[0] - 12, p.hom[1] + 20];
-    p.man = [p.hom[0] - 4, p.hom[1] + 2];
-    p.cod2 = [p.cod[0] + 4, p.cod[1] - 2];
-    p.man2 = [p.man[0] + 4, p.man[1] - 2];
+  // El cuerpo sale del monito 3D visto exactamente de lado (o de frente): así es igual en todas las vistas.
+  const [pa3, pb3] = poses3D(ejercicio, anim);
+  const q3 = interpolar3(pa3, pb3, fase);
+  const GRADOS = frente ? 0 : 86;
+  const ELEV = frente ? 0 : 5;
+  const p = {} as Record<Articulacion, Punto>;
+  for (const k of Object.keys(q3) as Articulacion[]) {
+    const r = proyectar(q3[k], GRADOS, ELEV);
+    p[k] = [r[0], r[1]];
   }
+  const imp = implemento(ejercicio, !!anim.polea);
   const enganche: Punto =
     anim.poleaEn === 'manos' ? [(p.man[0] + p.man2[0]) / 2, (p.man[1] + p.man2[1]) / 2] : p[anim.poleaEn ?? 'man'];
   // Smith: el riel no se mueve; se fija en la posición media de la barra entre las dos poses.
@@ -214,46 +195,24 @@ export function Animacion({ ejercicio, activa = true, className, angulo }: {
         <g fill="#52525b">
           <rect x={(p.rod[0] + p.rod2[0]) / 2 - 24} y={p.rod[1] + 5} width="48" height="8" rx="3" />
           <rect x={(p.rod[0] + p.rod2[0]) / 2 - 3} y={p.rod[1] + 13} width="6" height={Math.max(0, 189 - p.rod[1] - 13)} />
-          <line x1={p.man[0] - 8} y1={p.man[1]} x2={p.man2[0] + 8} y2={p.man2[1]} stroke="#ef4444" strokeWidth="5" strokeLinecap="round" />
+          <line x1={p.man[0] - 8} y1={p.man[1]} x2={p.man2[0] + 8} y2={p.man2[1]} stroke={COLOR_IMPLEMENTO} strokeWidth="5" strokeLinecap="round" />
         </g>
       )}
-      {anim.piernasAtras && (
-        <g stroke="#9ca3af" strokeWidth="8" strokeLinecap="round">
-          {PIERNAS.map(([x, y]) => <line key={x + y} x1={p[x][0]} y1={p[x][1]} x2={p[y][0]} y2={p[y][1]} />)}
-        </g>
-      )}
-      {frente && (
-        <polygon points={[p.hom, p.hom2, p.cad2, p.cad].map((q) => q.join(',')).join(' ')} fill="#e4e4e7" stroke="#e4e4e7" strokeWidth="6" strokeLinejoin="round" />
-      )}
-      <g stroke={frente ? '#e4e4e7' : '#9ca3af'} strokeWidth={frente ? 8 : 7} strokeLinecap="round">
-        {HUESOS_LEJOS.filter(([x, y]) => !anim.piernasAtras || !esPierna(x, y)).map(([x, y]) => <line key={x + y} x1={p[x][0]} y1={p[x][1]} x2={p[y][0]} y2={p[y][1]} />)}
-      </g>
-      <g stroke="#e4e4e7" strokeWidth="8" strokeLinecap="round">
-        {HUESOS.filter(([x, y]) => !anim.piernasAtras || !esPierna(x, y)).map(([x, y]) => <line key={x + y} x1={p[x][0]} y1={p[x][1]} x2={p[y][0]} y2={p[y][1]} />)}
-      </g>
-      <g stroke="#18181b" strokeWidth="12" strokeLinecap="round">
-        {BRAZO.map(([x, y]) => <line key={x + y} x1={p[x][0]} y1={p[x][1]} x2={p[y][0]} y2={p[y][1]} />)}
-      </g>
-      <g stroke="#e4e4e7" strokeWidth="8" strokeLinecap="round">
-        {BRAZO.map(([x, y]) => <line key={x + y} x1={p[x][0]} y1={p[x][1]} x2={p[y][0]} y2={p[y][1]} />)}
-      </g>
-      <line x1={p.cab[0]} y1={p.cab[1]} x2={frente ? (p.hom[0] + p.hom2[0]) / 2 : p.hom[0]} y2={frente ? (p.hom[1] + p.hom2[1]) / 2 : p.hom[1]}
-        stroke="#e4e4e7" strokeWidth="6" strokeLinecap="round" />
-      <circle cx={p.cab[0]} cy={p.cab[1]} r="11" fill="#e4e4e7" stroke="#18181b" strokeWidth="3" />
+      <Cuerpo q={q3} grados={GRADOS} elev={ELEV} primarios={ejercicio.primarios} secundarios={ejercicio.secundarios} intensidad={fase} />
       {imp === 'barra' && (
         <g>
-          <circle cx={p.man[0]} cy={p.man[1]} r="13" fill="none" stroke="#ef4444" strokeWidth="4" />
-          <circle cx={p.man[0]} cy={p.man[1]} r="3" fill="#ef4444" />
+          <circle cx={p.man[0]} cy={p.man[1]} r="13" fill="none" stroke={COLOR_IMPLEMENTO} strokeWidth="4" />
+          <circle cx={p.man[0]} cy={p.man[1]} r="3" fill={COLOR_IMPLEMENTO} />
         </g>
       )}
       {['prensa', 'pantorrilla-prensa'].includes(ejercicio.patron) && (
-        <rect x="-4" y="-20" width="8" height="40" rx="2" fill="#ef4444" transform={`translate(${p.pie[0] + 4} ${p.pie[1] - 2}) rotate(40)`} />
+        <rect x="-4" y="-20" width="8" height="40" rx="2" fill={COLOR_IMPLEMENTO} transform={`translate(${p.pie[0] + 4} ${p.pie[1] - 2}) rotate(40)`} />
       )}
       {imp === 'polea' && anim.barraEntreManos && (
-        <line x1={p.man[0] - 10} y1={p.man[1]} x2={p.man2[0] + 10} y2={p.man2[1]} stroke="#ef4444" strokeWidth="5" strokeLinecap="round" />
+        <line x1={p.man[0] - 10} y1={p.man[1]} x2={p.man2[0] + 10} y2={p.man2[1]} stroke={COLOR_IMPLEMENTO} strokeWidth="5" strokeLinecap="round" />
       )}
       {imp === 'polea' && !anim.barraEntreManos && anim.poleaEn !== 'tob2' && (
-        <g fill="#ef4444">
+        <g fill={COLOR_IMPLEMENTO}>
           <circle cx={enganche[0]} cy={enganche[1]} r="4" />
           {anim.poleaEn === 'manos' && (
             <>
@@ -265,26 +224,26 @@ export function Animacion({ ejercicio, activa = true, className, angulo }: {
         </g>
       )}
       {imp === 'maquina' && !['ext-rodilla', 'curl-femoral', 'curl-femoral-acostado', 'pantorrilla', 'prensa', 'pantorrilla-prensa', 'dominada'].includes(ejercicio.patron) && (
-        <g fill="#ef4444">
+        <g fill={COLOR_IMPLEMENTO}>
           <rect x={p.man[0] - 7} y={p.man[1] - 3} width="14" height="6" rx="3" />
           {anim.palanca2 && <rect x={p.man2[0] - 7} y={p.man2[1] - 3} width="14" height="6" rx="3" />}
         </g>
       )}
       {imp === 'mancuerna' && !anim.mancuernaVertical && (
-        <g fill="#ef4444">
+        <g fill={COLOR_IMPLEMENTO}>
           <rect x={p.man[0] - 9} y={p.man[1] - 4} width="18" height="8" rx="3" />
           {frente && <rect x={p.man2[0] - 9} y={p.man2[1] - 4} width="18" height="8" rx="3" />}
         </g>
       )}
       {imp === 'mancuerna' && anim.mancuernaVertical && (
         // Agarre martillo: la mancuerna queda parada, pulgares arriba.
-        <g fill="#ef4444">
+        <g fill={COLOR_IMPLEMENTO}>
           <rect x={p.man[0] - 4} y={p.man[1] - 11} width="8" height="22" rx="3" />
           {frente && <rect x={p.man2[0] - 4} y={p.man2[1] - 11} width="8" height="22" rx="3" />}
         </g>
       )}
       {['ext-rodilla', 'curl-femoral', 'curl-femoral-acostado'].includes(ejercicio.patron) && (
-        <circle cx={p.tob[0]} cy={p.tob[1]} r="6" fill="#ef4444" />
+        <circle cx={p.tob[0]} cy={p.tob[1]} r="6" fill={COLOR_IMPLEMENTO} />
       )}
       {nota && (
         <g>
@@ -307,8 +266,6 @@ function Nota({ texto }: { texto?: string }) {
   );
 }
 
-const CADENA_1: Articulacion[] = ['hom', 'cod', 'man', 'cad', 'rod', 'tob', 'pie'];
-const CADENA_2: Articulacion[] = ['hom2', 'cod2', 'man2', 'cad2', 'rod2', 'tob2', 'pie2'];
 
 /** Ejercicios a una mano: el otro brazo queda libre. */
 const esUnaMano = (e: Ejercicio) => /unilateral|una mano/i.test(e.id + ' ' + e.nombre);
@@ -352,21 +309,8 @@ function Vista3D({ ejercicio, anim, fase, grados, elevacion, nota, className }: 
 }) {
   const [pa, pb] = poses3D(ejercicio, anim);
   const q = interpolar3(pa, pb, fase);
-  const v = {} as Record<Articulacion, P3>;
   // Un poco desde arriba para que se entienda la profundidad (más si la animación lo pide).
   const elev = elevacion ?? 12;
-  for (const k of Object.keys(q) as Articulacion[]) v[k] = proyectar(q[k], grados, elev);
-  const prof = (ks: Articulacion[]) => ks.reduce((s, k) => s + v[k][2], 0) / ks.length;
-  // El lado más cercano se dibuja encima y en blanco; el lejano detrás y en gris (si hay diferencia clara).
-  const d1 = prof(CADENA_1);
-  const d2 = prof(CADENA_2);
-  const cerca = d1 >= d2 ? CADENA_1 : CADENA_2;
-  const lejos = cerca === CADENA_1 ? CADENA_2 : CADENA_1;
-  const gris = Math.abs(d1 - d2) > 6 ? '#9ca3af' : '#e4e4e7';
-  const huesos = (c: Articulacion[]): [Articulacion, Articulacion][] => [[c[0], c[1]], [c[1], c[2]], [c[3], c[4]], [c[4], c[5]], [c[5], c[6]]];
-  const linea = ([x, y]: [Articulacion, Articulacion], color: string, ancho = 8) => (
-    <line key={x + y + color + ancho} x1={v[x][0]} y1={v[x][1]} x2={v[y][0]} y2={v[y][1]} stroke={color} strokeWidth={ancho} strokeLinecap="round" />
-  );
   const frente = !!anim.frente;
   const imp = implemento(ejercicio, !!anim.polea);
   const p3 = (pt: P3) => proyectar(pt, grados, elev);
@@ -395,16 +339,16 @@ function Vista3D({ ejercicio, anim, fase, grados, elevacion, nota, className }: 
   const implementos: React.ReactNode[] = [];
   if (imp === 'mancuerna') {
     const eje: P3 = anim.mancuernaVertical ? [0, 11, 0] : [9, 0, 0];
-    for (const m of [q.man, q.man2]) implementos.push(segmento(mas(m, [-eje[0], -eje[1], -eje[2]]), mas(m, eje), '#ef4444', 8, 'mc' + m.join()));
+    for (const m of [q.man, q.man2]) implementos.push(segmento(mas(m, [-eje[0], -eje[1], -eje[2]]), mas(m, eje), COLOR_IMPLEMENTO, 8, 'mc' + m.join()));
   }
   if (imp === 'barra') {
     const a: P3 = [Math.min(q.man[0], q.man2[0]) - 16, (q.man[1] + q.man2[1]) / 2, (q.man[2] + q.man2[2]) / 2];
     const b: P3 = [Math.max(q.man[0], q.man2[0]) + 16, a[1], a[2]];
-    implementos.push(segmento(a, b, '#ef4444', 4, 'barra'));
+    implementos.push(segmento(a, b, COLOR_IMPLEMENTO, 4, 'barra'));
     const rx = 11 * Math.abs(Math.sin((grados * Math.PI) / 180)) + 2;
     for (const e of [a, b]) {
       const [x, y] = p3(e);
-      implementos.push(<ellipse key={'disco' + e[0]} cx={x} cy={y} rx={rx} ry="12" fill="none" stroke="#ef4444" strokeWidth="3" />);
+      implementos.push(<ellipse key={'disco' + e[0]} cx={x} cy={y} rx={rx} ry="12" fill="none" stroke={COLOR_IMPLEMENTO} strokeWidth="3" />);
     }
   }
   if (imp === 'polea' && anim.polea) {
@@ -428,9 +372,9 @@ function Vista3D({ ejercicio, anim, fase, grados, elevacion, nota, className }: 
     }
     if (anim.barraEntreManos || unManeral) {
       const extra = /ancho/i.test(ejercicio.nombre) || anim.barraEntreManos ? 8 : /face/i.test(ejercicio.id) ? -6 : 3;
-      implementos.push(segmento(mas(q.man, [-extra, 0, 0]), mas(q.man2, [extra, 0, 0]), '#ef4444', 5, 'barra-polea'));
+      implementos.push(segmento(mas(q.man, [-extra, 0, 0]), mas(q.man2, [extra, 0, 0]), COLOR_IMPLEMENTO, 5, 'barra-polea'));
     }
-    else implementos.push(<circle key="agarre" cx={p3(destino)[0]} cy={p3(destino)[1]} r="4" fill="#ef4444" />);
+    else implementos.push(<circle key="agarre" cx={p3(destino)[0]} cy={p3(destino)[1]} r="4" fill={COLOR_IMPLEMENTO} />);
   }
   if (imp === 'maquina') {
     if (anim.palanca) {
@@ -439,40 +383,21 @@ function Vista3D({ ejercicio, anim, fase, grados, elevacion, nota, className }: 
       if (anim.palanca2) implementos.push(segmento(punto3D(anim.palanca2, frente, -lado), q.man2, '#71717a', 7, 'palanca2'));
     }
     if (['prensa', 'pantorrilla-prensa'].includes(ejercicio.patron)) {
-      implementos.push(segmento(mas(q.pie, [-6, 0, 0]), mas(q.pie2, [6, 0, 0]), '#ef4444', 8, 'plataforma'));
+      implementos.push(segmento(mas(q.pie, [-6, 0, 0]), mas(q.pie2, [6, 0, 0]), COLOR_IMPLEMENTO, 8, 'plataforma'));
     } else if (['ext-rodilla', 'curl-femoral', 'curl-femoral-acostado'].includes(ejercicio.patron)) {
-      implementos.push(segmento(mas(q.tob, [-4, 0, 0]), mas(q.tob2, [4, 0, 0]), '#ef4444', 8, 'rodillo'));
+      implementos.push(segmento(mas(q.tob, [-4, 0, 0]), mas(q.tob2, [4, 0, 0]), COLOR_IMPLEMENTO, 8, 'rodillo'));
     } else if (ejercicio.patron === 'dominada') {
-      implementos.push(segmento(mas(q.man, [-8, 0, 0]), mas(q.man2, [8, 0, 0]), '#ef4444', 5, 'barra-dom'));
+      implementos.push(segmento(mas(q.man, [-8, 0, 0]), mas(q.man2, [8, 0, 0]), COLOR_IMPLEMENTO, 5, 'barra-dom'));
     } else if (!['pantorrilla'].includes(ejercicio.patron)) {
-      for (const m of [q.man, q.man2]) implementos.push(<circle key={'agarre' + m.join()} cx={p3(m)[0]} cy={p3(m)[1]} r="4" fill="#ef4444" />);
+      for (const m of [q.man, q.man2]) implementos.push(<circle key={'agarre' + m.join()} cx={p3(m)[0]} cy={p3(m)[1]} r="4" fill={COLOR_IMPLEMENTO} />);
     }
   }
 
-  const torso = [v.hom, v.hom2, v.cad2, v.cad].map((k) => `${k[0]},${k[1]}`).join(' ');
-  const cuello = [(v.hom[0] + v.hom2[0]) / 2, (v.hom[1] + v.hom2[1]) / 2];
-  const brazoCerca: [Articulacion, Articulacion][] = [[cerca[0], cerca[1]], [cerca[1], cerca[2]]];
-  // Si la cabeza queda detrás del tronco (p. ej. inclinado visto de espaldas), se dibuja antes para que la tape.
-  const cabezaAtras = v.cab[2] < prof(['hom', 'hom2', 'cad', 'cad2']) - 15;
-  const cabeza = (
-    <g>
-      <line x1={v.cab[0]} y1={v.cab[1]} x2={cuello[0]} y2={cuello[1]} stroke="#e4e4e7" strokeWidth="6" strokeLinecap="round" />
-      <circle cx={v.cab[0]} cy={v.cab[1]} r="11" fill="#e4e4e7" stroke="#18181b" strokeWidth="3" />
-    </g>
-  );
   return (
     <svg viewBox="0 0 200 200" className={className} role="img" aria-label={`Animación 3D: ${ejercicio.nombre}`}>
       <ellipse cx="100" cy={140 + 48 * Math.cos((elev * Math.PI) / 180)} rx="80" ry={6 + 40 * Math.sin((elev * Math.PI) / 180)} fill="#27272a" />
       {mueble}
-      {cabezaAtras && cabeza}
-      {huesos(lejos).map((h) => linea(h, gris))}
-      <polygon points={torso} fill="#e4e4e7" stroke="#e4e4e7" strokeWidth="6" strokeLinejoin="round" />
-      {/* Grosor del tronco: así no se ve plano desde ningún ángulo. */}
-      <line x1={cuello[0]} y1={cuello[1] + 6} x2={(v.cad[0] + v.cad2[0]) / 2} y2={(v.cad[1] + v.cad2[1]) / 2} stroke="#e4e4e7" strokeWidth="20" strokeLinecap="round" />
-      {huesos(cerca).slice(2).map((h) => linea(h, '#e4e4e7'))}
-      {brazoCerca.map((h) => linea(h, '#18181b', 12))}
-      {brazoCerca.map((h) => linea(h, '#e4e4e7'))}
-      {!cabezaAtras && cabeza}
+      <Cuerpo q={q} grados={grados} elev={elev} primarios={ejercicio.primarios} secundarios={ejercicio.secundarios} intensidad={fase} />
       {implementos}
       <Nota texto={nota} />
     </svg>
