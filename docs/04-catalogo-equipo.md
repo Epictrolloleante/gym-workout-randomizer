@@ -28,8 +28,8 @@
 - Poleas con grillete para pierna
 
 ### Torso
-- Máquina de pecho superior
-- Máquina de pecho con asiento reclinable
+- Máquina de pecho superior (banco fijo reclinado a ~45°)
+- Máquina de pecho con asiento reclinable (empieza plana; se inclina para pecho superior y a 90° sirve para press de hombro)
 - Peck deck
 - Peck deck invertido (deltoide posterior)
 - Poleas (pecho, brazo, etc.)
@@ -54,7 +54,7 @@
 
 ## Catálogo de ejercicios
 
-> La fuente de verdad es `app/src/data/ejercicios.ts` (121 ejercicios al 2026-12-08). Las tablas de abajo son el borrador inicial; la variedad extra agregada incluye sentadilla frontal/sumo, peso muerto, hip thrust con barra/Smith, pull-through, step-up, zancada reversa, cruces de polea alta/baja, press Arnold, remo al mentón, encogimientos, curl concentrado/araña/Zottman, press cerrado, crunch inverso, giro ruso, entre otros.
+> La fuente de verdad es `app/src/data/ejercicios.ts` (122 ejercicios al 2026-12-08). Las tablas de abajo son el borrador inicial; la variedad extra agregada incluye sentadilla frontal/sumo, peso muerto, hip thrust con barra/Smith, pull-through, step-up, zancada reversa, cruces de polea alta/baja, press Arnold, remo al mentón, encogimientos, curl concentrado/araña/Zottman, press cerrado, crunch inverso, giro ruso, entre otros.
 
 ### Borrador inicial
 
@@ -96,6 +96,7 @@ Campos por ejercicio: `id`, `nombre`, `subgrupo`, `angulo`, `tipo` (compuesto/ac
 | Press inclinado con mancuernas | pecho-inclinado | compuesto | mancuernas |
 | Press inclinado en Smith | pecho-inclinado | compuesto | smith |
 | Máquina de pecho superior | pecho-inclinado | accesorio | máquina pecho superior |
+| Press de hombro en máquina reclinable (respaldo a 90°) | hombro-press | compuesto | máquina pecho reclinable |
 | Press declinado con barra | pecho-plano | compuesto | banco declinado |
 | Fondos (pecho) | pecho-plano | accesorio | fondos / asistida |
 | Peck deck | pecho-apertura | aislamiento | peck deck |

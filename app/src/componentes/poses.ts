@@ -77,18 +77,8 @@ export const ANIMACIONES: Record<Patron, Animacion> = {
     a: { cab: [34, 88], hom: [46, 104], cod: [62, 132], man: [76, 146], cad: [72, 146], rod: [110, 120], tob: [144, 90], pie: [146, 80] },
     b: { cab: [34, 88], hom: [46, 104], cod: [62, 132], man: [76, 146], cad: [72, 146], rod: [110, 120], tob: [144, 90], pie: [156, 82] },
   },
-  'press-maquina': {
-    // Sentado con la espalda en el respaldo: empuja las manijas al frente.
-    escena: 'asiento',
-    a: { cab: [82, 56], hom: [82, 78], cod: [64, 92], man: [88, 84], cad: [82, 132], rod: [120, 134], tob: [122, 172], pie: [134, 176] },
-    b: { cab: [82, 56], hom: [82, 78], cod: [106, 82], man: [130, 80], cad: [82, 132], rod: [120, 134], tob: [122, 172], pie: [134, 176] },
-  },
-  'press-maquina-alto': {
-    // Igual pero el empuje va hacia arriba en diagonal (pecho superior).
-    escena: 'asiento',
-    a: { cab: [82, 56], hom: [82, 78], cod: [64, 90], man: [88, 78], cad: [82, 132], rod: [120, 134], tob: [122, 172], pie: [134, 176] },
-    b: { cab: [82, 56], hom: [82, 78], cod: [104, 68], man: [122, 52], cad: [82, 132], rod: [120, 134], tob: [122, 172], pie: [134, 176] },
-  },
+
+
   sentadilla: {
     escena: 'ninguna',
     a: con(PARADO, { cod: [88, 64], man: [96, 52] }),
@@ -155,8 +145,9 @@ export const ANIMACIONES: Record<Patron, Animacion> = {
   },
   'press-vertical': {
     escena: 'asiento',
-    a: con(SENTADO, { cod: [96, 100], man: [102, 74] }),
-    b: con(SENTADO, { cod: [102, 50], man: [103, 22] }),
+    // Espalda pegada al respaldo; las manos suben un poco por delante de la cabeza.
+    a: { cab: [80, 60], hom: [78, 82], cod: [80, 106], man: [94, 82], cad: [78, 134], rod: [116, 136], tob: [118, 172], pie: [130, 176] },
+    b: { cab: [80, 60], hom: [78, 82], cod: [90, 58], man: [94, 32], cad: [78, 134], rod: [116, 136], tob: [118, 172], pie: [130, 176] },
   },
   fondos: {
     escena: 'paralelas',

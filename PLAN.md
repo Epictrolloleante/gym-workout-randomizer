@@ -67,7 +67,7 @@ Leyenda: `[x]` hecho · `[~]` en progreso · `[ ]` pendiente
 - [x] Corregir animaciones reportadas: femoral acostado, pantorrilla (escalón), fondos sentado/pecho, elevación lateral (vista frontal) — 2026-12-08
 - [x] Nuevas animaciones: remo inclinado, silla romana, encogimientos, remo al mentón; barra en hombros; cables de polea; brazo con contorno — 2026-12-08
 - [x] Pantalla Catálogo (📚) con buscador + modo `?pose=0/1` para revisar animaciones — 2026-12-08
-- [x] Más variedad: catálogo de 81 → 121 ejercicios — 2026-12-08
+- [x] Más variedad: catálogo de 81 → 122 ejercicios — 2026-12-08
 - [x] 2ª ronda de animaciones reportadas: face pull de pie, curl en polea por detrás, curl inclinado/predicador/concentrado/araña, remo al mentón (frente), crunch en máquina y en polea de rodillas, dead bug, extensión de tríceps en polea, patada de tríceps, elevación lateral sentado y a un brazo en polea — 2026-12-09
 - [x] Etiquetas en la animación para lo que no se ve en el monito (giro de palmas, agarre, una mano) — 2026-12-09
 - [x] Buscador del catálogo con varios términos separados por coma — 2026-12-09
