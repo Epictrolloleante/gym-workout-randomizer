@@ -45,6 +45,11 @@ npm run build    # versión de producción en app/dist
 
 Para abrirla en el celular dentro de la misma red: `npm run dev -- --host` y entrar a la IP de la PC.
 
+## Publicación
+
+Cada push a `main` corre las pruebas y publica la app en GitHub Pages (`.github/workflows/pages.yml`):
+**https://epictrolloleante.github.io/gym-app/** → en el celular: menú del navegador → *Agregar a pantalla de inicio*.
+
 ## Privacidad
 
 - No hay llaves de API ni datos personales en el repositorio.
