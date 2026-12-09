@@ -48,8 +48,14 @@ export function equipoDisponible(ej: Ejercicio, ctx: Contexto): boolean {
 }
 
 /** Elige un ejercicio al azar que cumpla el cupo. Devuelve null si no hay candidatos. */
-export function elegir(cupo: Cupo, usados: Set<string>, angulosHoy: Set<string>, ctx: Contexto): Ejercicio | null {
-  const base = EJERCICIOS.filter(
+export function elegir(
+  cupo: Cupo,
+  usados: Set<string>,
+  angulosHoy: Set<string>,
+  ctx: Contexto,
+  soloCompuesto = false,
+): Ejercicio | null {
+  const todos = EJERCICIOS.filter(
     (ej) =>
       cupo.subgrupos.includes(ej.subgrupo) &&
       (!cupo.angulos || (ej.angulo && cupo.angulos.includes(ej.angulo))) &&
@@ -57,6 +63,9 @@ export function elegir(cupo: Cupo, usados: Set<string>, angulosHoy: Set<string>,
       !ctx.config.vetados.includes(ej.id) &&
       equipoDisponible(ej, ctx),
   );
+  // El ejercicio principal del día debe ser pesado (compuesto) si hay alguno disponible.
+  const compuestos = soloCompuesto ? todos.filter((ej) => ej.tipo === 'compuesto') : [];
+  const base = compuestos.length > 0 ? compuestos : todos;
   if (base.length === 0) return null;
   // Evitar recientes si hay alternativas (nunca se relajan equipo ni vetados).
   const frescos = base.filter((ej) => !ctx.recientes?.has(ej.id));
@@ -102,7 +111,7 @@ function llenarCupos(
   const opcionales: { cupo: number }[] = [];
   cupos.forEach((cupo, i) => {
     for (let k = 0; k < cupo.min; k++) {
-      const ej = elegir(cupo, usados, angulosHoy, ctx);
+      const ej = elegir(cupo, usados, angulosHoy, ctx, i === 0 && k === 0);
       if (!ej) continue;
       usados.add(ej.id);
       if (ej.angulo) angulosHoy.add(`${ej.subgrupo}:${ej.angulo}`);
@@ -287,7 +296,7 @@ export function cambiarEjercicio(
   const usados = new Set([...r.ejercicios, ...r.abdomen].map((x) => x.ejercicio.id));
   const ocupado = new Set(ctx.ocupado ?? []);
   if (ocupadoEquipo) ocupado.add(ocupadoEquipo);
-  const ej = elegir(cupos[it.cupo], usados, new Set(), { ...ctx, ocupado });
+  const ej = elegir(cupos[it.cupo], usados, new Set(), { ...ctx, ocupado }, it.ejercicio.tipo === 'compuesto');
   if (!ej) return r;
   const pres = bloque === 'abdomen' ? prescripcionAbdomen(ej) : prescripcion(ej);
   const nueva = [...lista];

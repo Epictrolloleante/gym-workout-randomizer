@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Animacion } from './componentes/Animacion';
+import { Galeria } from './componentes/Galeria';
 import { MapaMuscular } from './componentes/MapaMuscular';
 import { EQUIPO } from './data/ejercicios';
 import { DISTRIBUCIONES, PLANTILLAS } from './data/plantillas';
@@ -9,7 +10,7 @@ import { cambiarCardio, MAQUINAS } from './generador/cardio';
 import { cambiarEjercicio, generarRutina, type Contexto } from './generador/generar';
 import { diaQueToca, distribucionActiva, recomendarDistribucion, tocaAbdomen } from './generador/rotacion';
 
-type Pantalla = 'hoy' | 'rutina' | 'ajustes';
+type Pantalla = 'hoy' | 'rutina' | 'catalogo' | 'ajustes';
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
@@ -24,7 +25,7 @@ export default function App() {
   const [config, setConfig] = useConfig();
   const [historial, setHistorial] = useHistorial();
   const [rutina, setRutina] = useRutinaActual();
-  const [pantalla, setPantalla] = useState<Pantalla>(rutina ? 'rutina' : 'hoy');
+  const [pantalla, setPantalla] = useState<Pantalla>(location.hash === '#galeria' ? 'catalogo' : rutina ? 'rutina' : 'hoy');
 
   const ctx = (tipoDia?: TipoDia): Contexto => ({
     config,
@@ -62,12 +63,14 @@ export default function App() {
         <VistaRutina rutina={rutina} config={config} setRutina={setRutina} ctx={ctx(rutina.tipoDia)} onTerminar={terminar}
           onDescartar={() => { setRutina(null); setPantalla('hoy'); }} />
       )}
+      {pantalla === 'catalogo' && <Galeria />}
       {pantalla === 'ajustes' && <Ajustes config={config} setConfig={setConfig} historial={historial} />}
 
       <nav className="fixed inset-x-0 bottom-0 mx-auto flex max-w-xl border-t border-zinc-800 bg-zinc-900">
         {([
           ['hoy', '🏠', 'Hoy'],
           ['rutina', '📋', 'Rutina'],
+          ['catalogo', '📚', 'Catálogo'],
           ['ajustes', '⚙️', 'Ajustes'],
         ] as const).map(([id, ic, txt]) => (
           <button key={id} onClick={() => setPantalla(id)} disabled={id === 'rutina' && !rutina}

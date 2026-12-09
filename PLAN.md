@@ -64,11 +64,15 @@ Leyenda: `[x]` hecho · `[~]` en progreso · `[ ]` pendiente
 ### 1.4b Mejoras visuales
 - [ ] Pulir silueta del mapa muscular
 - [ ] Integrar fotos de free-exercise-db (inicio/fin) donde existan
-- [ ] Escenas específicas por máquina (hack, prensa, remo con mancuerna inclinado)
+- [x] Corregir animaciones reportadas: femoral acostado, pantorrilla (escalón), fondos sentado/pecho, elevación lateral (vista frontal) — 2026-12-08
+- [x] Nuevas animaciones: remo inclinado, silla romana, encogimientos, remo al mentón; barra en hombros; cables de polea; brazo con contorno — 2026-12-08
+- [x] Pantalla Catálogo (📚) con buscador + modo `?pose=0/1` para revisar animaciones — 2026-12-08
+- [x] Más variedad: catálogo de 81 → 121 ejercicios — 2026-12-08
+- [ ] Escenas específicas por máquina (hack, prensa, sentadilla perfecta)
 
 ### 1.5 Entrega
 - [x] Subir a GitHub (sin llaves ni datos personales) — 2026-12-08
-- [~] Publicar con GitHub Pages para abrirla desde los celulares (workflow corriendo)
+- [x] Publicar con GitHub Pages para abrirla desde los celulares — 2026-12-08
 - [ ] Prueba real en el gym y lista de ajustes
 
 ## Fase 2 — Registro, progreso y modo pareja

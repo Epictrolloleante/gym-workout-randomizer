@@ -47,3 +47,9 @@ Para máquinas específicas (sentadilla perfecta, hack, brazo articulado, rodill
 │ 🚴 CARDIO   Bici 15 min Z2  │
 └─────────────────────────────┘
 ```
+
+## Revisión de animaciones
+
+- Pantalla **📚 Catálogo** (o `#galeria`): todos los ejercicios con su animación y mapa muscular, con buscador.
+- Agregar `?pose=0` o `?pose=1` a la URL congela todas las animaciones en la pose inicial o final, para revisarlas con capturas.
+- Para probar cambios sin caché del service worker usar `npm run dev` (en desarrollo no se registra).

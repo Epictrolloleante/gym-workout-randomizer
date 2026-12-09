@@ -24,12 +24,13 @@ export type Musculo =
 
 /** Patrón de movimiento: define qué animación SVG se usa. */
 export type Patron =
-  | 'sentadilla' | 'bisagra' | 'hip-thrust' | 'zancada' | 'ext-rodilla' | 'curl-femoral' | 'pantorrilla'
+  | 'sentadilla' | 'bisagra' | 'hip-thrust' | 'zancada' | 'ext-rodilla' | 'curl-femoral' | 'curl-femoral-acostado' | 'pantorrilla'
   | 'abduccion' | 'aduccion' | 'patada-gluteo'
-  | 'press-horizontal' | 'press-inclinado' | 'press-vertical' | 'apertura' | 'fondos'
-  | 'remo' | 'jalon' | 'pullover'
+  | 'press-horizontal' | 'press-inclinado' | 'press-vertical' | 'apertura' | 'fondos' | 'fondos-pecho' | 'fondos-sentado'
+  | 'remo' | 'remo-inclinado' | 'jalon' | 'pullover'
+  | 'encogimiento' | 'remo-menton'
   | 'curl' | 'ext-triceps-arriba' | 'pushdown' | 'elev-lateral' | 'pajaros' | 'curl-muneca'
-  | 'crunch' | 'elev-piernas' | 'plancha' | 'plancha-lateral' | 'dead-bug' | 'pallof' | 'lenador';
+  | 'crunch' | 'elev-piernas' | 'elev-rodillas' | 'plancha' | 'plancha-lateral' | 'dead-bug' | 'pallof' | 'lenador';
 
 export interface Ejercicio {
   id: string;

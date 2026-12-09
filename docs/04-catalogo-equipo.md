@@ -52,7 +52,11 @@
 
 > Pendiente confirmar: ¿hay barra libre para peso muerto/remo fuera del rack? ¿Kettlebells? ¿Rueda de abdomen?
 
-## Catálogo de ejercicios (borrador)
+## Catálogo de ejercicios
+
+> La fuente de verdad es `app/src/data/ejercicios.ts` (121 ejercicios al 2026-12-08). Las tablas de abajo son el borrador inicial; la variedad extra agregada incluye sentadilla frontal/sumo, peso muerto, hip thrust con barra/Smith, pull-through, step-up, zancada reversa, cruces de polea alta/baja, press Arnold, remo al mentón, encogimientos, curl concentrado/araña/Zottman, press cerrado, crunch inverso, giro ruso, entre otros.
+
+### Borrador inicial
 
 Campos por ejercicio: `id`, `nombre`, `subgrupo`, `angulo`, `tipo` (compuesto/accesorio/aislamiento), `equipo`, `musculos`, `tips`, `imagenes`.
 
