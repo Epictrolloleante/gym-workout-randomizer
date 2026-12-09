@@ -88,9 +88,9 @@ export const EJERCICIOS: Ejercicio[] = [
     ['pecho', 'deltoide-frontal'], ['triceps'], ['+Banco fijo a 45°', '+Escápulas juntas', '-No bloquees codos'], { notas: ['Banco a 45°', 'Banco a 45°'] }),
   e('peck-deck', 'Peck deck', 'pecho-apertura', 'aislamiento', ['peck-deck'], 'apertura-maquina',
     ['pecho'], ['deltoide-frontal'], ['+Codos un poco flexionados', '+Aprieta al centro', '-No despegues la espalda']),
-  e('cruces-polea', 'Cruces en polea', 'pecho-apertura', 'aislamiento', ['polea'], 'apertura',
+  e('cruces-polea', 'Cruces en polea', 'pecho-apertura', 'aislamiento', ['polea'], 'cruce-polea',
     ['pecho'], ['deltoide-frontal'], ['+Paso al frente', '+Abraza un árbol', '-No dobles los codos de más']),
-  e('aperturas-mancuernas', 'Aperturas con mancuernas', 'pecho-apertura', 'aislamiento', ['mancuernas'], 'press-horizontal',
+  e('aperturas-mancuernas', 'Aperturas con mancuernas', 'pecho-apertura', 'aislamiento', ['mancuernas'], 'apertura-banco',
     ['pecho'], ['deltoide-frontal'], ['+Codos fijos semiflexionados', '+Estira abajo', '-No bajes de más'], { notas: ['Abre en arco', 'Cierra como abrazo'] }),
 
   // ───────── ESPALDA ─────────
@@ -232,11 +232,11 @@ export const EJERCICIOS: Ejercicio[] = [
     ['pecho', 'deltoide-frontal'], ['triceps'], ['+Sube el respaldo a 30–45°', '+Escápulas juntas', '-No bloquees codos'], { notas: ['Respaldo a 30–45°', 'Respaldo a 30–45°'] }),
   e('press-hombro-reclinable', 'Press de hombro en máquina reclinable', 'hombro-press', 'compuesto', ['pecho-reclinable'], 'press-vertical',
     ['deltoide-frontal', 'deltoide-lateral'], ['triceps'], ['+Respaldo a 90° (vertical)', '+Espalda pegada', '-No arquees la espalda'], { notas: ['Respaldo a 90°', 'Respaldo a 90°'] }),
-  e('aperturas-inclinadas', 'Aperturas inclinadas con mancuernas', 'pecho-apertura', 'aislamiento', ['mancuernas'], 'press-inclinado',
+  e('aperturas-inclinadas', 'Aperturas inclinadas con mancuernas', 'pecho-apertura', 'aislamiento', ['mancuernas'], 'apertura-inclinada',
     ['pecho', 'deltoide-frontal'], [], ['+Banco a 30°', '+Codos semiflexionados', '-No bajes de más'], { notas: ['Abre en arco', 'Cierra como abrazo'] }),
-  e('cruces-polea-baja', 'Cruces de polea baja a alta', 'pecho-apertura', 'aislamiento', ['polea'], 'apertura',
+  e('cruces-polea-baja', 'Cruces de polea baja a alta', 'pecho-apertura', 'aislamiento', ['polea'], 'cruce-polea-baja',
     ['pecho', 'deltoide-frontal'], [], ['+Poleas abajo', '+Sube hacia la barbilla', '-No dobles los codos de más']),
-  e('cruces-polea-alta', 'Cruces de polea alta a baja', 'pecho-apertura', 'aislamiento', ['polea'], 'apertura',
+  e('cruces-polea-alta', 'Cruces de polea alta a baja', 'pecho-apertura', 'aislamiento', ['polea'], 'cruce-polea-alta',
     ['pecho'], [], ['+Poleas arriba', '+Junta las manos abajo', '-No encorves la espalda']),
 
   // Espalda
@@ -290,6 +290,25 @@ export const EJERCICIOS: Ejercicio[] = [
     ['oblicuos'], ['abdomen'], ['+Torso inclinado atrás', '+Gira de lado a lado', '-No redondees la espalda'], { notas: ['Gira a un lado ↔', 'Gira al otro lado ↔'] }),
   e('plancha-toque-hombro', 'Plancha con toque de hombro', 'abs-antiext', 'aislamiento', ['tapete'], 'plancha-toque',
     ['abdomen', 'oblicuos'], [], ['+Pies abiertos', '+Cadera quieta', '-No gires la cadera'], { porTiempo: true, notas: ['Toca el hombro contrario', 'Cambia de mano'] }),
+  // ───────── UNILATERALES ─────────
+  e('rumano-una-pierna', 'Peso muerto rumano a una pierna', 'unilateral', 'accesorio', ['mancuernas'], 'bisagra-una',
+    ['femoral', 'gluteo'], ['lumbar', 'abdomen'], ['+Cadera cuadrada al piso', '+Pierna de atrás en línea con la espalda', '-No redondees espalda'], { notas: ['Una pierna', 'Luego cambia de pierna'] }),
+  e('hip-thrust-una-pierna', 'Hip thrust a una pierna', 'gluteo', 'accesorio', ['mancuernas'], 'hip-thrust-una',
+    ['gluteo'], ['femoral'], ['+Espalda alta en el banco', '+Empuja con el talón', '-No gires la cadera'], { notas: ['Una pierna', 'Luego cambia de pierna'] }),
+  e('pantorrilla-una-pierna', 'Pantorrilla a una pierna en escalón', 'pantorrilla', 'aislamiento', ['mancuernas'], 'pantorrilla-una',
+    ['pantorrilla'], [], ['+Mano libre en la pared', '+Baja hasta estirar', '-No rebotes'], { notas: ['Una pierna', 'Luego cambia de pierna'] }),
+  e('press-hombro-una-mano', 'Press de hombro a una mano con mancuerna', 'hombro-press', 'accesorio', ['mancuernas'], 'press-vertical',
+    ['deltoide-frontal', 'deltoide-lateral'], ['triceps', 'abdomen'], ['+Abdomen firme', '+Mancuerna a la oreja', '-No te ladees'], { notas: ['Una mano', 'Luego cambia de mano'] }),
+  e('press-plano-una-mano', 'Press plano a una mano con mancuerna', 'pecho-plano', 'accesorio', ['mancuernas'], 'press-horizontal',
+    ['pecho'], ['triceps', 'deltoide-frontal', 'abdomen'], ['+Mano libre en el banco', '+Hombros pegados', '-No gires el torso'], { notas: ['Una mano', 'Luego cambia de mano'] }),
+  e('curl-alterno', 'Curl alterno con mancuernas', 'biceps', 'aislamiento', ['mancuernas'], 'curl',
+    ['biceps'], ['antebrazo'], ['+Gira la palma al subir', '+Codo pegado', '-No balancees el cuerpo'], { notas: ['Un brazo', 'Luego el otro'], unilateral: true }),
+  e('curl-polea-una-mano', 'Curl en polea a una mano', 'biceps', 'aislamiento', ['polea'], 'curl-polea',
+    ['biceps'], ['antebrazo'], ['+Codo pegado', '+Aprieta arriba', '-No te eches atrás'], { notas: ['Una mano', 'Luego cambia de mano'] }),
+  e('ext-mancuerna-una-mano', 'Extensión de tríceps a una mano con mancuerna', 'triceps', 'aislamiento', ['mancuernas'], 'ext-triceps-arriba',
+    ['triceps'], [], ['+Codo apuntando al techo', '+Baja detrás de la cabeza', '-No abras el codo'], { angulo: 'cabeza', notas: ['Una mano', 'Luego cambia de mano'] }),
+  e('femoral-sentado-unilateral', 'Curl femoral sentado a una pierna', 'fem-aisl', 'aislamiento', ['femoral-sentado', 'rodillo'], 'curl-femoral',
+    ['femoral'], [], ['+Una pierna a la vez', '+Baja lento', '-No uses impulso'], { notas: ['Una pierna', 'Luego cambia de pierna'] }),
 ];
 
 export const POR_ID = new Map(EJERCICIOS.map((x) => [x.id, x]));
@@ -328,3 +347,11 @@ export const EQUIPO: { id: string; nombre: string }[] = [
   { id: 'dominadas-asistidas', nombre: 'Dominadas asistidas' },
   { id: 'maquina-abdomen', nombre: 'Máquina de abdomen' },
 ];
+
+/** Ejercicios que se hacen con un lado a la vez: cada serie se hace dos veces (una por lado). */
+export function esUnilateral(ej: Ejercicio): boolean {
+  if (ej.unilateral !== undefined) return ej.unilateral;
+  if (ej.subgrupo === 'unilateral') return true;
+  if (['patada-gluteo', 'abduccion-pie', 'elev-lateral-una', 'plancha-lateral'].includes(ej.patron)) return true;
+  return /unilateral|una mano|un brazo|una pierna|alterno/i.test(ej.id + ' ' + ej.nombre);
+}

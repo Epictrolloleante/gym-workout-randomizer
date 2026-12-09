@@ -77,6 +77,16 @@ export function a3D(p: Pose, frente: boolean, l: Map<string, number>): Pose3 {
       r[hijo][0] = r[padre][0] + (lejano ? extra : -extra);
     }
   }
+  // De lado: si el codo se abrió hacia afuera, la mano lo acompaña (antebrazo vertical, como en un
+  // press), en lugar de quedarse pegada al cuerpo y estirar el antebrazo de más.
+  if (!frente) {
+    for (const [c, m, s] of [['cod', 'man', -1], ['cod2', 'man2', 1]] as const) {
+      const abierto = s * r[c][0] - (ANCHO.cod ?? 0);
+      const L = l.get(c + m)!;
+      const visto = dist(original(c), original(m));
+      if (abierto > 2 && visto > 0.9 * L) r[m][0] = s * Math.max(s * r[m][0], ANCHO.man! + abierto);
+    }
+  }
   // La cabeza va centrada sobre los hombros; de frente, adelantada si el torso se inclina.
   const cab = p.cab;
   const z = frente ? (r.hom[2] + r.hom2[2]) / 2 : cab[0] - 100;
@@ -95,10 +105,120 @@ export function punto3D(q: Punto, frente: boolean, lado = 0): P3 {
   return frente ? [q[0] - 100, q[1], 0] : [lado, q[1], q[0] - 100];
 }
 
+const sum = (a: P3, b: P3): P3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const res = (a: P3, b: P3): P3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const esc = (a: P3, k: number): P3 => [a[0] * k, a[1] * k, a[2] * k];
+const mag = (a: P3) => Math.hypot(a[0], a[1], a[2]);
+const pp = (a: P3, b: P3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const uni = (a: P3): P3 => esc(a, 1 / (mag(a) || 1));
+const lerp3 = (a: P3, b: P3, t: number): P3 => sum(a, esc(res(b, a), t));
+/** Parte de `v` perpendicular a la dirección unitaria `u`. */
+const perpen = (v: P3, u: P3): P3 => res(v, esc(u, pp(v, u)));
+
+/** Gira la dirección `u` hacia `v` (ambas unitarias) una fracción `t` del ángulo entre ellas. */
+function girar(u: P3, v: P3, t: number): P3 {
+  const c = Math.max(-1, Math.min(1, pp(u, v)));
+  const ang = Math.acos(c);
+  if (ang < 1e-4 || ang > Math.PI - 1e-3) return uni(lerp3(u, v, t));
+  const s = Math.sin(ang);
+  return sum(esc(u, Math.sin((1 - t) * ang) / s), esc(v, Math.sin(t * ang) / s));
+}
+
+/** Ángulo interno de la articulación media (180° = extremidad recta). */
+function anguloInterno(r: P3, m: P3, e: P3): number {
+  const x = uni(res(r, m));
+  const y = uni(res(e, m));
+  return (Math.acos(Math.max(-1, Math.min(1, pp(x, y)))) * 180) / Math.PI;
+}
+
+/** Codo/rodilla para que los dos huesos (L1, L2) unan `r` con `e`, doblando hacia `polo`. */
+function resolver(r: P3, e: P3, L1: number, L2: number, polo: P3): P3 {
+  const d = res(e, r);
+  const dl = mag(d);
+  const u = uni(d);
+  if (dl >= L1 + L2 - 1e-6) return sum(r, esc(u, (L1 * dl) / (L1 + L2)));
+  const a = (L1 * L1 - L2 * L2 + dl * dl) / (2 * dl);
+  const h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+  return sum(sum(r, esc(u, a)), esc(uni(perpen(polo, u)), h));
+}
+
+type Cadena = [Articulacion, Articulacion, Articulacion];
+const BRAZOS: Cadena[] = [['hom', 'cod', 'man'], ['hom2', 'cod2', 'man2']];
+const PIERNAS: Cadena[] = [['cad', 'rod', 'tob'], ['cad2', 'rod2', 'tob2']];
+
+/**
+ * Pose intermedia que respeta la biomecánica: los huesos conservan su largo y las articulaciones
+ * giran en lugar de que los puntos viajen en línea recta (eso encogía el antebrazo a media
+ * repetición). Para cada brazo/pierna se elige cómo moverlo:
+ * - Mano/pie fijo (fondos, plancha, pies en el piso): se queda donde está y el codo/rodilla se calcula.
+ * - Ángulo del codo/rodilla casi igual al inicio y al final (elevaciones, aperturas, pullover):
+ *   la extremidad gira completa desde el hombro/cadera, describiendo un arco.
+ * - Brazo/muslo casi quieto (curl, extensiones): solo gira el antebrazo/pierna sobre el codo/rodilla.
+ * - Lo demás (presses, remos, jalones, sentadillas): la mano/pie sigue una trayectoria recta, como
+ *   la barra o el maneral, y el codo/rodilla se acomoda.
+ */
 export function interpolar3(a: Pose3, b: Pose3, t: number): Pose3 {
+  if (t <= 0) return a;
+  if (t >= 1) return b;
   const r = {} as Pose3;
-  for (const k of Object.keys(a) as Articulacion[]) {
-    r[k] = [0, 1, 2].map((i) => a[k][i] + (b[k][i] - a[k][i]) * t) as P3;
+  const mov = (k: Articulacion) => mag(res(b[k], a[k]));
+  const hueso = (padre: Articulacion, hijo: Articulacion, desde: P3): P3 => {
+    const da = res(a[hijo], a[padre]);
+    const db = res(b[hijo], b[padre]);
+    const L = mag(da) + (mag(db) - mag(da)) * t;
+    return sum(desde, esc(girar(uni(da), uni(db), t), L));
+  };
+
+  // Torso: se fija la parte que menos se mueve (cadera o hombros) y el tronco gira desde ahí.
+  if (mov('cad') + mov('cad2') <= mov('hom') + mov('hom2')) {
+    for (const [c, h] of [['cad', 'hom'], ['cad2', 'hom2']] as const) {
+      r[c] = lerp3(a[c], b[c], t);
+      r[h] = hueso(c, h, r[c]);
+    }
+  } else {
+    for (const [c, h] of [['cad', 'hom'], ['cad2', 'hom2']] as const) {
+      r[h] = lerp3(a[h], b[h], t);
+      r[c] = hueso(h, c, r[h]);
+    }
+  }
+  // Cabeza: sigue al punto medio de los hombros.
+  const medio = (p: Pose3): P3 => esc(sum(p.hom, p.hom2), 0.5);
+  const mr = esc(sum(r.hom, r.hom2), 0.5);
+  const ca = res(a.cab, medio(a));
+  const cb = res(b.cab, medio(b));
+  r.cab = sum(mr, esc(girar(uni(ca), uni(cb), t), mag(ca) + (mag(cb) - mag(ca)) * t));
+
+  const cadena = ([raiz, med, fin]: Cadena, poloDefecto: P3) => {
+    const L1 = mag(res(a[med], a[raiz])) + (mag(res(b[med], b[raiz])) - mag(res(a[med], a[raiz]))) * t;
+    const L2 = mag(res(a[fin], a[med])) + (mag(res(b[fin], b[med])) - mag(res(a[fin], a[med]))) * t;
+    const finFijo = mov(fin) < 4;
+    const angA = anguloInterno(a[raiz], a[med], a[fin]);
+    const angB = anguloInterno(b[raiz], b[med], b[fin]);
+    const proxA = uni(res(a[med], a[raiz]));
+    const proxB = uni(res(b[med], b[raiz]));
+    const proxQuieto = (Math.acos(Math.max(-1, Math.min(1, pp(proxA, proxB)))) * 180) / Math.PI < 15;
+    if (!finFijo && (Math.abs(angA - angB) < 25 || proxQuieto)) {
+      r[med] = hueso(raiz, med, r[raiz]);
+      r[fin] = hueso(med, fin, r[med]);
+      return;
+    }
+    const e = finFijo ? a[fin] : lerp3(a[fin], b[fin], t);
+    // Hacia dónde se dobla: el codo/rodilla de cada pose, girando de una a otra.
+    const pa = perpen(res(a[med], a[raiz]), uni(res(a[fin], a[raiz])));
+    const pb = perpen(res(b[med], b[raiz]), uni(res(b[fin], b[raiz])));
+    let polo: P3;
+    if (mag(pa) > 2 && mag(pb) > 2) polo = girar(uni(pa), uni(pb), t);
+    else if (mag(pa) > 2) polo = pa;
+    else if (mag(pb) > 2) polo = pb;
+    else polo = poloDefecto;
+    r[med] = resolver(r[raiz], e, L1, L2, polo);
+    r[fin] = e;
+  };
+  // Si no hay pista, los codos se doblan hacia atrás y las rodillas hacia adelante.
+  for (const c of BRAZOS) cadena(c, [0, 0, -1]);
+  for (const c of PIERNAS) cadena(c, [0, 0, 1]);
+  for (const [tob, pie] of [['tob', 'pie'], ['tob2', 'pie2']] as const) {
+    r[pie] = mov(tob) < 4 && mov(pie) < 4 ? lerp3(a[pie], b[pie], t) : hueso(tob, pie, r[tob]);
   }
   return r;
 }

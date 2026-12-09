@@ -27,6 +27,13 @@ Para máquinas específicas (sentadilla perfecta, hack, brazo articulado, rodill
 
 - Figura humana estilizada en SVG con articulaciones (tobillo, rodilla, cadera, hombro, codo).
 - Cada **patrón de movimiento** define 2 poses clave (inicio y fin); la app interpola entre ellas en bucle.
+- **Biomecánica de la interpolación** (`interpolar3` en `componentes/tresd.ts`): no se mueven los puntos en línea recta (eso encogía el antebrazo a media repetición), sino que giran las articulaciones conservando el largo de cada hueso. Por extremidad:
+  - mano/pie fijo (fondos, plancha, pies en el piso) → se queda en su lugar y el codo/rodilla se calcula;
+  - ángulo del codo/rodilla casi igual al inicio y al final (elevaciones, aperturas, pullover) → la extremidad gira completa describiendo un arco;
+  - brazo/muslo casi quieto (curl, extensiones) → solo gira el antebrazo/pierna;
+  - lo demás (presses, remos, jalones, sentadillas) → la mano/pie sigue una línea recta (como la barra) y el codo/rodilla se acomoda.
+  Una prueba automática revisa que ningún hueso cambie más de 15 % a media repetición.
+- Ejercicios a una mano: el brazo libre descansa a lo largo del torso; máquinas a una pierna: la otra pierna se queda quieta.
 - Un patrón sirve para muchas variantes (ej. "sentadilla" sirve para barra, Smith, hack y sentadilla perfecta).
 - Patrones previstos: sentadilla, bisagra (rumano), hip thrust, zancada, extensión de rodilla, curl femoral, pantorrilla, press horizontal, press inclinado, press vertical, apertura, remo, jalón vertical, pullover, curl, extensión de tríceps sobre la cabeza, pushdown, elevación lateral, pájaros, crunch, plancha.
 
@@ -48,7 +55,7 @@ Al abrir un ejercicio (detalle en la rutina o tocando una tarjeta del Catálogo)
 - Las demás vistas usan el monito en 3D (`componentes/tresd.ts`): las poses 2D se pasan a 3D usando el largo de cada hueso (si un hueso se ve más corto de lo que mide, la diferencia es profundidad: hacia afuera en dibujos de lado, hacia adelante en dibujos de frente).
 - Reglas extra: con barra las manos van al ancho de hombros, barra en la espalda en sentadilla trasera, rodillas que se abren al doblar la cadera, banco/asiento gris sencillo, cabeza oculta tras el tronco cuando toca.
 - Vista 3D sin máquinas detalladas: solo cuerpo, banco y el implemento (barra, mancuernas, cable, palanca).
-- Un patrón puede definir sus poses directamente en 3D (`tresD`) con su ángulo y altura de cámara; se muestra así también en la tarjeta. Se usa en **elevación posterior (pájaros)**, que de lado o de frente no se entendía: en vista ¾ desde arriba se ve a la vez la espalda inclinada y los brazos abriéndose como alas.
+- Un patrón puede definir sus poses directamente en 3D (`tresD`) con su ángulo y altura de cámara; se muestra así también en la tarjeta. Se usa en **aperturas con mancuernas** (plano e inclinado, vistas desde arriba sobre el banco para que se vea el arco de los brazos y no parezca un press) y en **elevación posterior (pájaros)**, que de lado o de frente no se entendía: en vista ¾ desde arriba se ve a la vez la espalda inclinada y los brazos abriéndose como alas.
 - Un modelo humano 3D con músculos (tipo apps comerciales) se descartó: exigiría modelar/animar ~95 movimientos con captura de movimiento.
 
 ## Pantalla de rutina (boceto)

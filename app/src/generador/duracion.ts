@@ -1,3 +1,4 @@
+import { esUnilateral } from '../data/ejercicios';
 import type { Ejercicio, ItemRutina } from '../data/tipos';
 
 export const CALENTAMIENTO_MIN = 5;
@@ -33,5 +34,7 @@ export function prescripcionAbdomen(ej: Ejercicio): Pick<ItemRutina, 'series' | 
 export function minutosItem(it: ItemRutina): number {
   const esAbs = it.ejercicio.subgrupo.startsWith('abs-');
   const t = TIEMPOS[esAbs ? 'abdomen' : it.ejercicio.tipo];
-  return (it.series * (t.trabajo + it.descansoSeg) + t.transicion) / 60;
+  // Unilateral: el trabajo se hace una vez por lado (el descanso entre lados ya va incluido).
+  const trabajo = esUnilateral(it.ejercicio) ? t.trabajo * 2 : t.trabajo;
+  return (it.series * (trabajo + it.descansoSeg) + t.transicion) / 60;
 }

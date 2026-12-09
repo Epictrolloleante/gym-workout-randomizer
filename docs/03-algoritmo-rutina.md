@@ -75,6 +75,7 @@ entrada: tipoDia, duracionMin, duracionMax, equipoDisponible, historial, vetados
      si no hay candidatos: relajar "recientes" (nunca relajar equipo/vetados)
      elegir 1 al azar, con peso extra a favoritos y a ángulos no usados hoy
 4. agregar cupos opcionales (0–1) mientras quepan en tiempoPesas
+   (los ejercicios unilaterales cuentan el doble de tiempo de trabajo por serie: se hacen con cada lado)
 5. si se pasa de duracionMax: quitar opcionales → bajar 1 serie a aislamientos
    si queda por debajo de duracionMin: agregar opcional → subir cardio hasta 20 min
 6. ordenar: compuestos → accesorios → aislamiento

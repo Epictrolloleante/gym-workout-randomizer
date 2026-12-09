@@ -268,10 +268,29 @@ function Nota({ texto }: { texto?: string }) {
 
 
 /** Ejercicios a una mano: el otro brazo queda libre. */
-const esUnaMano = (e: Ejercicio) => /unilateral|una mano/i.test(e.id + ' ' + e.nombre);
+const esUnaMano = (e: Ejercicio) => /una mano|un brazo|alterno/i.test(e.id + ' ' + e.nombre) || (/unilateral/.test(e.id) && !/pierna|extension|femoral|prensa/.test(e.id));
+/** Máquinas de pierna a una pierna: la otra pierna se queda quieta. */
+const esUnaPierna = (e: Ejercicio) => /una pierna/i.test(e.nombre) && ['ext-rodilla', 'curl-femoral', 'curl-femoral-acostado', 'prensa'].includes(e.patron);
+
+/** El brazo que no trabaja descansa colgando a lo largo del torso (o del cuerpo, si está acostado). */
+function brazoLibre(p: Pose3): Pose3 {
+  const d = [p.cad2[0] - p.hom2[0], p.cad2[1] - p.hom2[1], p.cad2[2] - p.hom2[2]];
+  const L = Math.hypot(d[0], d[1], d[2]) || 1;
+  const u = d.map((v) => v / L);
+  const cod2: P3 = [p.hom2[0] + u[0] * 28 + 5, p.hom2[1] + u[1] * 28, p.hom2[2] + u[2] * 28];
+  const man2: P3 = [cod2[0] + u[0] * 26 + 1, cod2[1] + u[1] * 26, cod2[2] + u[2] * 26 + 3];
+  return { ...p, cod2, man2 };
+}
 
 /** Poses 3D de la animación (hechas a mano o convertidas del dibujo 2D). */
 function poses3D(ejercicio: Ejercicio, anim: Anim): [Pose3, Pose3] {
+  const [a, b] = poses3DBase(ejercicio, anim);
+  if (!anim.frente && !anim.tresD && esUnaMano(ejercicio)) return [brazoLibre(a), brazoLibre(b)];
+  if (esUnaPierna(ejercicio)) return [a, { ...b, rod2: a.rod2, tob2: a.tob2, pie2: a.pie2 }];
+  return [a, b];
+}
+
+function poses3DBase(ejercicio: Ejercicio, anim: Anim): [Pose3, Pose3] {
   if (anim.tresD) return [anim.tresD.a, anim.tresD.b];
   const frente = !!anim.frente;
   const [a, b] = animacion3D(anim.a, anim.b, frente);
@@ -334,12 +353,20 @@ function Vista3D({ ejercicio, anim, fase, grados, elevacion, nota, className }: 
     for (const [k, punta] of [['a', desde], ['b', hasta]] as const) {
       mueble.push(segmento(punta, [punta[0], 188, punta[2]], '#52525b', 5, 'pata' + k));
     }
-    mueble.push(segmento(desde, hasta, '#52525b', 14, 'asiento'));
+    if (acostado) {
+      // Banco como tabla ancha bajo la espalda (desde la cabeza hasta la cadera): se lee desde arriba.
+      const cab: P3 = [0, pa.cab[1] + 12, pa.cab[2] - 8];
+      const pies: P3 = [0, hasta[1], (pa.rod[2] + hasta[2]) / 2];
+      const esquinas = [[-28, cab], [28, cab], [28, pies], [-28, pies]].map(([x, pt]) => p3([x as number, (pt as P3)[1], (pt as P3)[2]]));
+      mueble.push(<polygon key="tabla" points={esquinas.map((e) => `${e[0]},${e[1]}`).join(' ')} fill="#71717a" opacity="0.8" />);
+    } else {
+      mueble.push(segmento(desde, hasta, '#52525b', 14, 'asiento'));
+    }
   }
   const implementos: React.ReactNode[] = [];
   if (imp === 'mancuerna') {
-    const eje: P3 = anim.mancuernaVertical ? [0, 11, 0] : [9, 0, 0];
-    for (const m of [q.man, q.man2]) implementos.push(segmento(mas(m, [-eje[0], -eje[1], -eje[2]]), mas(m, eje), COLOR_IMPLEMENTO, 8, 'mc' + m.join()));
+    const eje: P3 = anim.ejeMancuerna ?? (anim.mancuernaVertical ? [0, 11, 0] : [9, 0, 0]);
+    for (const m of esUnaMano(ejercicio) ? [q.man] : [q.man, q.man2]) implementos.push(segmento(mas(m, [-eje[0], -eje[1], -eje[2]]), mas(m, eje), COLOR_IMPLEMENTO, 8, 'mc' + m.join()));
   }
   if (imp === 'barra') {
     const a: P3 = [Math.min(q.man[0], q.man2[0]) - 16, (q.man[1] + q.man2[1]) / 2, (q.man[2] + q.man2[2]) / 2];

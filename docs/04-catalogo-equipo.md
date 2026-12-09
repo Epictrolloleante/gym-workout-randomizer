@@ -54,7 +54,7 @@
 
 ## Catálogo de ejercicios
 
-> La fuente de verdad es `app/src/data/ejercicios.ts` (122 ejercicios al 2026-12-08). Las tablas de abajo son el borrador inicial; la variedad extra agregada incluye sentadilla frontal/sumo, peso muerto, hip thrust con barra/Smith, pull-through, step-up, zancada reversa, cruces de polea alta/baja, press Arnold, remo al mentón, encogimientos, curl concentrado/araña/Zottman, press cerrado, crunch inverso, giro ruso, entre otros.
+> La fuente de verdad es `app/src/data/ejercicios.ts` (131 ejercicios al 2026-12-09). Las tablas de abajo son el borrador inicial; la variedad extra agregada incluye sentadilla frontal/sumo, peso muerto, hip thrust con barra/Smith, pull-through, step-up, zancada reversa, cruces de polea alta/baja, press Arnold, remo al mentón, encogimientos, curl concentrado/araña/Zottman, press cerrado, crunch inverso, giro ruso, entre otros. Unilaterales (2026-12-09): peso muerto rumano, hip thrust y pantorrilla a una pierna; press de hombro y press plano a una mano; curl alterno; curl en polea y extensión de tríceps a una mano; curl femoral sentado a una pierna. Todo ejercicio unilateral cuenta el doble de tiempo de trabajo en la duración de la rutina y muestra «c/lado».
 
 ### Borrador inicial
 

@@ -3,7 +3,7 @@ import { Animacion } from './componentes/Animacion';
 import { Visor } from './componentes/Visor';
 import { Galeria } from './componentes/Galeria';
 import { MapaMuscular } from './componentes/MapaMuscular';
-import { EQUIPO } from './data/ejercicios';
+import { EQUIPO, esUnilateral } from './data/ejercicios';
 import { DISTRIBUCIONES, PLANTILLAS } from './data/plantillas';
 import type { BloqueCardio, Config, ItemRutina, MaquinaCardio, Rutina, TipoDia } from './data/tipos';
 import { CONFIG_INICIAL, useConfig, useHistorial, useRutinaActual } from './estado';
@@ -219,7 +219,7 @@ function TarjetaEjercicio({ it, hechas, onVer, onCambiar, onOcupada, onSerie }: 
             <MapaMuscular primarios={ej.primarios} secundarios={ej.secundarios} className="h-14 w-16 shrink-0" />
           </div>
           <div className="flex items-end gap-3">
-            <span className="text-3xl font-black tracking-tight">{it.series}<span className="text-lg text-zinc-400">×</span>{it.reps}</span>
+            <span className="text-3xl font-black tracking-tight">{it.series}<span className="text-lg text-zinc-400">×</span>{it.reps}{esUnilateral(it.ejercicio) && <span className="ml-1 text-sm font-bold text-amber-400">c/lado</span>}</span>
             <span className="pb-1 text-sm text-zinc-400">⏱ {mmss(it.descansoSeg)}</span>
             <span className="pb-1 text-lg" title={nombreEquipo(ej.equipo[0])}>{iconoEquipo(ej.equipo[0])}</span>
           </div>
@@ -272,7 +272,7 @@ function Detalle({ it, onCerrar }: { it: ItemRutina; onCerrar: () => void }) {
         <Visor ejercicio={ej} />
         <div className="grid grid-cols-3 gap-2 text-center">
           <div className="rounded-2xl bg-zinc-900 p-3"><div className="text-3xl font-black">{it.series}</div><div className="text-xs text-zinc-400">series</div></div>
-          <div className="rounded-2xl bg-zinc-900 p-3"><div className="text-3xl font-black">{it.reps}</div><div className="text-xs text-zinc-400">reps</div></div>
+          <div className="rounded-2xl bg-zinc-900 p-3"><div className="text-3xl font-black">{it.reps}</div><div className="text-xs text-zinc-400">{esUnilateral(it.ejercicio) ? 'reps c/lado' : 'reps'}</div></div>
           <div className="rounded-2xl bg-zinc-900 p-3"><div className="text-3xl font-black">{mmss(it.descansoSeg)}</div><div className="text-xs text-zinc-400">descanso</div></div>
         </div>
         <div className="rounded-3xl bg-zinc-900 p-3">

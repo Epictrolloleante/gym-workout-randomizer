@@ -26,7 +26,7 @@ export type Musculo =
 export type Patron =
   | 'sentadilla' | 'prensa' | 'bisagra' | 'hip-thrust' | 'zancada' | 'ext-rodilla' | 'curl-femoral' | 'curl-femoral-acostado' | 'pantorrilla' | 'pantorrilla-prensa'
   | 'abduccion' | 'abduccion-pie' | 'aduccion' | 'patada-gluteo'
-  | 'press-horizontal' | 'press-declinado' | 'press-inclinado' | 'press-vertical' | 'press-arnold' | 'apertura' | 'apertura-maquina' | 'fondos' | 'fondos-pecho' | 'fondos-sentado'
+  | 'press-horizontal' | 'press-declinado' | 'press-inclinado' | 'press-vertical' | 'press-arnold' | 'apertura' | 'bisagra-una' | 'hip-thrust-una' | 'pantorrilla-una' | 'apertura-banco' | 'apertura-inclinada' | 'cruce-polea' | 'cruce-polea-baja' | 'cruce-polea-alta' | 'apertura-maquina' | 'fondos' | 'fondos-pecho' | 'fondos-sentado'
   | 'remo' | 'remo-inclinado' | 'jalon' | 'jalon-frente' | 'jalon-maquina' | 'jalon-cerrado' | 'dominada' | 'pullover'
   | 'encogimiento' | 'remo-menton'
   | 'face-pull' | 'curl-detras' | 'curl-inclinado' | 'curl-predicador' | 'curl-concentrado' | 'curl-arana'
@@ -48,6 +48,8 @@ export interface Ejercicio {
   tips: string[];
   /** Por tiempo en vez de repeticiones (planchas). */
   porTiempo?: boolean;
+  /** Se hace con un lado a la vez (cuenta doble de tiempo). Se detecta solo por el nombre si no se indica. */
+  unilateral?: boolean;
   /** Etiqueta que aparece en la animación: [al subir, al bajar] (ej. giro de palmas). */
   notas?: [string, string];
 }

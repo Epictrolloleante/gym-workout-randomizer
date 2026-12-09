@@ -67,7 +67,7 @@ Leyenda: `[x]` hecho · `[~]` en progreso · `[ ]` pendiente
 - [x] Corregir animaciones reportadas: femoral acostado, pantorrilla (escalón), fondos sentado/pecho, elevación lateral (vista frontal) — 2026-12-08
 - [x] Nuevas animaciones: remo inclinado, silla romana, encogimientos, remo al mentón; barra en hombros; cables de polea; brazo con contorno — 2026-12-08
 - [x] Pantalla Catálogo (📚) con buscador + modo `?pose=0/1` para revisar animaciones — 2026-12-08
-- [x] Más variedad: catálogo de 81 → 122 ejercicios — 2026-12-08
+- [x] Más variedad: catálogo de 81 → 122 ejercicios — 2026-12-08 (131 con los unilaterales del 2026-12-09)
 - [x] 2ª ronda de animaciones reportadas: face pull de pie, curl en polea por detrás, curl inclinado/predicador/concentrado/araña, remo al mentón (frente), crunch en máquina y en polea de rodillas, dead bug, extensión de tríceps en polea, patada de tríceps, elevación lateral sentado y a un brazo en polea — 2026-12-09
 - [x] Etiquetas en la animación para lo que no se ve en el monito (giro de palmas, agarre, una mano) — 2026-12-09
 - [x] Buscador del catálogo con varios términos separados por coma — 2026-12-09
@@ -80,6 +80,10 @@ Leyenda: `[x]` hecho · `[~]` en progreso · `[ ]` pendiente
 - [x] Visor con varias perspectivas (Original/Frente/¾/Lado/Atrás + arrastrar para girar) con monito 3D; elevación posterior hecha en 3D — 2026-12-09
 - [x] 3D de poleas: maneral único con manos juntas (V) o al ancho, brazos al frente, torre de la polea; remo en polea con brazos estirados; face pull con codos abiertos — 2026-12-09
 - [x] Monito con más detalle: volumen, manos, pies y cara, músculo trabajado pintado sobre el cuerpo; implementos en azul — 2026-12-09
+- [x] Biomecánica: la animación gira las articulaciones en vez de mover puntos en línea recta (ya no se encogen antebrazos ni se doblan codos al revés); mano/pie fijo se queda en su lugar; prueba automática del largo de los huesos — 2026-12-09
+- [x] Corregidos codos/rodillas antinaturales: pullover, curl por detrás, prensa, extensiones/curl femoral, extensión de tríceps en polea, abducción en polea, leñador (con giro de torso) — 2026-12-09
+- [x] Aperturas con mancuernas (plano e inclinado) vistas desde arriba sobre el banco; cruces en polea (medio, baja→alta, alta→baja) con sus dos poleas — 2026-12-09
+- [x] Unilaterales: +9 ejercicios (rumano, hip thrust y pantorrilla a una pierna; press de hombro y plano, curl en polea y extensión de tríceps a una mano; curl alterno; femoral sentado a una pierna); cuentan doble de tiempo, etiqueta «c/lado» y el brazo/pierna libre descansa en la animación — 2026-12-09
 - [ ] Escenas específicas por máquina (hack, sentadilla perfecta)
 
 ### 1.5 Entrega
