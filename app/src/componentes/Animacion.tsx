@@ -43,8 +43,10 @@ function interpolar(a: Required<Pose>, b: Required<Pose>, t: number): Required<P
   return r;
 }
 
-function useFase(activa: boolean): number {
+/** Devuelve [fase 0..1..0, va subiendo]. */
+function useFase(activa: boolean): [number, boolean] {
   const [t, setT] = useState(0);
+  const [subiendo, setSubiendo] = useState(true);
   useEffect(() => {
     if (!activa) return;
     let id = 0;
@@ -52,12 +54,13 @@ function useFase(activa: boolean): number {
     const paso = (ahora: number) => {
       const ciclo = ((ahora - inicio) % PERIODO_MS) / PERIODO_MS;
       setT((1 - Math.cos(ciclo * 2 * Math.PI)) / 2); // va y vuelve suave
+      setSubiendo(ciclo < 0.5);
       id = requestAnimationFrame(paso);
     };
     id = requestAnimationFrame(paso);
     return () => cancelAnimationFrame(id);
   }, [activa]);
-  return t;
+  return [t, subiendo];
 }
 
 function EscenaSvg({ escena }: { escena: Escena }) {
@@ -71,6 +74,18 @@ function EscenaSvg({ escena }: { escena: Escena }) {
       return <g fill={c}><path d="M48 104 L58 98 L116 150 L106 156z" /><rect x="100" y="152" width="24" height="8" rx="3" /><rect x="104" y="160" width="6" height="28" /></g>;
     case 'banco-hip':
       return <g fill={c}><rect x="18" y="130" width="50" height="8" rx="3" /><rect x="22" y="138" width="40" height="50" rx="2" opacity="0.6" /></g>;
+    case 'maquina-abdomen':
+      return <g fill={c}><rect x="66" y="136" width="58" height="8" rx="3" /><rect x="84" y="52" width="8" height="88" rx="3" /><rect x="92" y="144" width="6" height="44" /><path d="M88 56 L118 70 L116 76 L86 62z" opacity="0.8" /></g>;
+    case 'banco-frente':
+      return <g fill={c}><rect x="70" y="134" width="60" height="9" rx="3" /><rect x="76" y="143" width="6" height="45" /><rect x="118" y="143" width="6" height="45" /></g>;
+    case 'tapete':
+      return <g fill={c}><rect x="40" y="184" width="120" height="5" rx="2" /></g>;
+    case 'predicador':
+      return <g fill={c}><path d="M114 80 L122 72 L150 104 L142 112z" /><rect x="70" y="136" width="44" height="8" rx="3" /><rect x="88" y="144" width="6" height="44" /><rect x="136" y="110" width="6" height="78" /></g>;
+    case 'banco-bajo':
+      return <g fill={c}><rect x="60" y="144" width="56" height="8" rx="3" /><rect x="70" y="152" width="6" height="36" /><rect x="100" y="152" width="6" height="36" /></g>;
+    case 'banco-arana':
+      return <g fill={c}><path d="M66 154 L74 162 L122 112 L114 104z" /><rect x="96" y="134" width="6" height="54" /></g>;
     case 'escalon':
       return <g fill={c}><rect x="104" y="172" width="50" height="16" rx="2" /></g>;
     case 'silla-romana':
@@ -96,7 +111,9 @@ function implemento(ej: Ejercicio, tienePolea: boolean): Implemento {
 
 export function Animacion({ ejercicio, activa = true, className }: { ejercicio: Ejercicio; activa?: boolean; className?: string }) {
   const anim = ANIMACIONES[ejercicio.patron];
-  const t = useFase(activa && POSE_FIJA === null);
+  const [t, subiendoAnim] = useFase(activa && POSE_FIJA === null);
+  const subiendo = POSE_FIJA !== null ? POSE_FIJA < 0.5 : subiendoAnim;
+  const nota = ejercicio.notas?.[subiendo ? 0 : 1];
   const frente = !!anim.frente;
   const fase = POSE_FIJA ?? (activa ? t : 0.5);
   const p = interpolar(completar(anim.a, frente), completar(anim.b, frente), fase);
@@ -123,7 +140,7 @@ export function Animacion({ ejercicio, activa = true, className }: { ejercicio: 
       {frente && (
         <polygon points={[p.hom, p.hom2, p.cad2, p.cad].map((q) => q.join(',')).join(' ')} fill="#e4e4e7" stroke="#e4e4e7" strokeWidth="6" strokeLinejoin="round" />
       )}
-      <g stroke={frente ? '#e4e4e7' : '#71717a'} strokeWidth={frente ? 8 : 7} strokeLinecap="round">
+      <g stroke={frente ? '#e4e4e7' : '#9ca3af'} strokeWidth={frente ? 8 : 7} strokeLinecap="round">
         {HUESOS_LEJOS.map(([x, y]) => <line key={x + y} x1={p[x][0]} y1={p[x][1]} x2={p[y][0]} y2={p[y][1]} />)}
       </g>
       <g stroke="#e4e4e7" strokeWidth="8" strokeLinecap="round">
@@ -155,6 +172,12 @@ export function Animacion({ ejercicio, activa = true, className }: { ejercicio: 
       )}
       {['ext-rodilla', 'curl-femoral', 'curl-femoral-acostado'].includes(ejercicio.patron) && (
         <circle cx={p.tob[0]} cy={p.tob[1]} r="6" fill="#ef4444" />
+      )}
+      {nota && (
+        <g>
+          <rect x="4" y="4" width={Math.max(60, nota.length * 7.2 + 14)} height="22" rx="11" fill="#ef4444" />
+          <text x="11" y="19.5" fill="#fff" fontSize="12" fontWeight="700" fontFamily="system-ui, sans-serif">{nota}</text>
+        </g>
       )}
     </svg>
   );

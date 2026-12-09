@@ -6,11 +6,16 @@ import { MapaMuscular } from './MapaMuscular';
 /** Catálogo visual completo. Se abre con #galeria (útil para revisar animaciones). */
 export function Galeria() {
   const [filtro, setFiltro] = useState('');
-  const lista = EJERCICIOS.filter((e) => (e.nombre + e.subgrupo + e.patron).toLowerCase().includes(filtro.toLowerCase()));
+  // Varios términos separados por coma: muestra los que coincidan con cualquiera.
+  const terminos = filtro.toLowerCase().split(',').map((t) => t.trim()).filter(Boolean);
+  const lista = EJERCICIOS.filter((e) => {
+    const texto = (e.nombre + ' ' + e.subgrupo + ' ' + e.patron).toLowerCase();
+    return terminos.length === 0 || terminos.some((t) => texto.includes(t));
+  });
   return (
     <div className="space-y-3 p-3">
       <h1 className="pt-3 text-2xl font-black">Catálogo · {lista.length} ejercicios</h1>
-      <input value={filtro} onChange={(e) => setFiltro(e.target.value)} placeholder="Buscar…"
+      <input value={filtro} onChange={(e) => setFiltro(e.target.value)} placeholder="Buscar… (varios separados por coma)"
         className="w-full rounded-2xl bg-zinc-900 p-3 outline-none" />
       <div className="grid grid-cols-2 gap-2">
         {lista.map((e) => (

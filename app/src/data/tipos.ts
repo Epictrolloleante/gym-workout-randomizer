@@ -29,8 +29,9 @@ export type Patron =
   | 'press-horizontal' | 'press-inclinado' | 'press-vertical' | 'apertura' | 'fondos' | 'fondos-pecho' | 'fondos-sentado'
   | 'remo' | 'remo-inclinado' | 'jalon' | 'pullover'
   | 'encogimiento' | 'remo-menton'
-  | 'curl' | 'ext-triceps-arriba' | 'pushdown' | 'elev-lateral' | 'pajaros' | 'curl-muneca'
-  | 'crunch' | 'elev-piernas' | 'elev-rodillas' | 'plancha' | 'plancha-lateral' | 'dead-bug' | 'pallof' | 'lenador';
+  | 'face-pull' | 'curl-detras' | 'curl-inclinado' | 'curl-predicador' | 'curl-concentrado' | 'curl-arana'
+  | 'curl' | 'ext-triceps-arriba' | 'ext-triceps-polea' | 'pushdown' | 'patada-triceps' | 'elev-lateral' | 'elev-lateral-sentado' | 'elev-lateral-una' | 'pajaros' | 'curl-muneca'
+  | 'crunch' | 'crunch-maquina' | 'crunch-polea' | 'elev-piernas' | 'elev-rodillas' | 'plancha' | 'plancha-lateral' | 'dead-bug' | 'pallof' | 'lenador';
 
 export interface Ejercicio {
   id: string;
@@ -47,6 +48,8 @@ export interface Ejercicio {
   tips: string[];
   /** Por tiempo en vez de repeticiones (planchas). */
   porTiempo?: boolean;
+  /** Etiqueta que aparece en la animación: [al subir, al bajar] (ej. giro de palmas). */
+  notas?: [string, string];
 }
 
 export interface Cupo {
