@@ -67,8 +67,8 @@ Leyenda: `[x]` hecho · `[~]` en progreso · `[ ]` pendiente
 - [ ] Escenas específicas por máquina (hack, prensa, remo con mancuerna inclinado)
 
 ### 1.5 Entrega
-- [ ] Subir a GitHub (sin llaves ni datos personales)
-- [ ] Publicar con GitHub Pages para abrirla desde los celulares
+- [x] Subir a GitHub (sin llaves ni datos personales) — 2026-12-08
+- [~] Publicar con GitHub Pages para abrirla desde los celulares (workflow corriendo)
 - [ ] Prueba real en el gym y lista de ajustes
 
 ## Fase 2 — Registro, progreso y modo pareja
