@@ -71,7 +71,10 @@ Leyenda: `[x]` hecho · `[~]` en progreso · `[ ]` pendiente
 - [x] 2ª ronda de animaciones reportadas: face pull de pie, curl en polea por detrás, curl inclinado/predicador/concentrado/araña, remo al mentón (frente), crunch en máquina y en polea de rodillas, dead bug, extensión de tríceps en polea, patada de tríceps, elevación lateral sentado y a un brazo en polea — 2026-12-09
 - [x] Etiquetas en la animación para lo que no se ve en el monito (giro de palmas, agarre, una mano) — 2026-12-09
 - [x] Buscador del catálogo con varios términos separados por coma — 2026-12-09
-- [ ] Escenas específicas por máquina (hack, prensa, sentadilla perfecta)
+- [x] Simulación de 12 semanas en código (40 parejas) + recorrido de 3 semanas en Chrome con `?fecha=` — 2026-12-09
+- [x] Corregido tras la simulación: abdomen rescate a 5 días, no repetir ejercicios de las 2 sesiones anteriores, empuje siempre con press de hombro, prensa con pies altos ya no cuenta como cadera, cardio ocupado prefiere máquinas libres — 2026-12-09
+- [x] Animaciones nuevas: prensa 45°, pantorrilla en prensa, press de pecho en máquina sentado, peck deck, abducción de pie en polea, extensión de tríceps en polea rehecha — 2026-12-09
+- [ ] Escenas específicas por máquina (hack, sentadilla perfecta)
 
 ### 1.5 Entrega
 - [x] Subir a GitHub (sin llaves ni datos personales) — 2026-12-08

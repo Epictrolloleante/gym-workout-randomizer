@@ -76,6 +76,18 @@ function EscenaSvg({ escena }: { escena: Escena }) {
       return <g fill={c}><rect x="18" y="130" width="50" height="8" rx="3" /><rect x="22" y="138" width="40" height="50" rx="2" opacity="0.6" /></g>;
     case 'maquina-abdomen':
       return <g fill={c}><rect x="66" y="136" width="58" height="8" rx="3" /><rect x="84" y="52" width="8" height="88" rx="3" /><rect x="92" y="144" width="6" height="44" /><path d="M88 56 L118 70 L116 76 L86 62z" opacity="0.8" /></g>;
+    case 'prensa':
+      return (
+        <g fill={c} stroke={c}>
+          <line x1="28" y1="78" x2="62" y2="152" strokeWidth="9" strokeLinecap="round" />
+          <rect x="58" y="148" width="34" height="8" rx="3" stroke="none" />
+          <rect x="70" y="156" width="8" height="32" stroke="none" />
+          <line x1="124" y1="152" x2="174" y2="50" strokeWidth="4" opacity="0.7" />
+          <rect x="140" y="120" width="8" height="68" stroke="none" opacity="0.7" />
+        </g>
+      );
+    case 'maquina-frente':
+      return <g fill={c}><rect x="78" y="44" width="44" height="90" rx="4" opacity="0.6" /><rect x="70" y="134" width="60" height="9" rx="3" /><rect x="96" y="143" width="8" height="45" /><rect x="40" y="48" width="8" height="40" rx="3" opacity="0.8" /><rect x="152" y="48" width="8" height="40" rx="3" opacity="0.8" /></g>;
     case 'banco-frente':
       return <g fill={c}><rect x="70" y="134" width="60" height="9" rx="3" /><rect x="76" y="143" width="6" height="45" /><rect x="118" y="143" width="6" height="45" /></g>;
     case 'tapete':
@@ -161,7 +173,10 @@ export function Animacion({ ejercicio, activa = true, className }: { ejercicio: 
           <circle cx={p.man[0]} cy={p.man[1]} r="3" fill="#ef4444" />
         </g>
       )}
-      {imp === 'maquina' && !['ext-rodilla', 'curl-femoral', 'curl-femoral-acostado', 'pantorrilla'].includes(ejercicio.patron) && (
+      {['prensa', 'pantorrilla-prensa'].includes(ejercicio.patron) && (
+        <rect x="-4" y="-20" width="8" height="40" rx="2" fill="#ef4444" transform={`translate(${p.pie[0] + 4} ${p.pie[1] - 2}) rotate(40)`} />
+      )}
+      {imp === 'maquina' && !['ext-rodilla', 'curl-femoral', 'curl-femoral-acostado', 'pantorrilla', 'prensa', 'pantorrilla-prensa'].includes(ejercicio.patron) && (
         <rect x={p.man[0] - 7} y={p.man[1] - 3} width="14" height="6" rx="3" fill="#ef4444" />
       )}
       {imp === 'mancuerna' && (
@@ -175,7 +190,7 @@ export function Animacion({ ejercicio, activa = true, className }: { ejercicio: 
       )}
       {nota && (
         <g>
-          <rect x="4" y="4" width={Math.max(60, nota.length * 7.2 + 14)} height="22" rx="11" fill="#ef4444" />
+          <rect x="4" y="4" width={Math.min(192, Math.max(60, nota.length * 7.2 + 14))} height="22" rx="11" fill="#ef4444" />
           <text x="11" y="19.5" fill="#fff" fontSize="12" fontWeight="700" fontFamily="system-ui, sans-serif">{nota}</text>
         </g>
       )}

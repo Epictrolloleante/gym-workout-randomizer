@@ -22,6 +22,8 @@ export interface SesionHecha {
   tipoDia: TipoDia;
   ejercicios: string[];
   abdomen: boolean;
+  /** Ids de los ejercicios de abdomen (opcional: historiales viejos no lo tienen). */
+  abdominales?: string[];
   distribucion: string;
 }
 
@@ -67,22 +69,4 @@ export function useRutinaActual() {
       return null;
     }
   });
-}
-
-/** Ids de las últimas 2 sesiones del mismo tipo de día (para no repetir). */
-export function recientes(historial: SesionHecha[], tipoDia: TipoDia): Set<string> {
-  return new Set(historial.filter((s) => s.tipoDia === tipoDia).slice(-2).flatMap((s) => s.ejercicios));
-}
-
-export function diasDesdeAbdomen(historial: SesionHecha[], hoy = new Date()): number | null {
-  const ultima = [...historial].reverse().find((s) => s.abdomen);
-  if (!ultima) return null;
-  return Math.floor((hoy.getTime() - new Date(ultima.fecha).getTime()) / 86_400_000);
-}
-
-/** Días promedio por semana en las últimas 3 semanas. */
-export function diasPorSemana(historial: SesionHecha[], hoy = new Date()): number {
-  const limite = hoy.getTime() - 21 * 86_400_000;
-  const n = new Set(historial.filter((s) => new Date(s.fecha).getTime() >= limite).map((s) => s.fecha)).size;
-  return n / 3;
 }

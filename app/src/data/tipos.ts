@@ -24,9 +24,9 @@ export type Musculo =
 
 /** Patrón de movimiento: define qué animación SVG se usa. */
 export type Patron =
-  | 'sentadilla' | 'bisagra' | 'hip-thrust' | 'zancada' | 'ext-rodilla' | 'curl-femoral' | 'curl-femoral-acostado' | 'pantorrilla'
-  | 'abduccion' | 'aduccion' | 'patada-gluteo'
-  | 'press-horizontal' | 'press-inclinado' | 'press-vertical' | 'apertura' | 'fondos' | 'fondos-pecho' | 'fondos-sentado'
+  | 'sentadilla' | 'prensa' | 'bisagra' | 'hip-thrust' | 'zancada' | 'ext-rodilla' | 'curl-femoral' | 'curl-femoral-acostado' | 'pantorrilla' | 'pantorrilla-prensa'
+  | 'abduccion' | 'abduccion-pie' | 'aduccion' | 'patada-gluteo'
+  | 'press-horizontal' | 'press-maquina' | 'press-maquina-alto' | 'press-inclinado' | 'press-vertical' | 'apertura' | 'apertura-maquina' | 'fondos' | 'fondos-pecho' | 'fondos-sentado'
   | 'remo' | 'remo-inclinado' | 'jalon' | 'pullover'
   | 'encogimiento' | 'remo-menton'
   | 'face-pull' | 'curl-detras' | 'curl-inclinado' | 'curl-predicador' | 'curl-concentrado' | 'curl-arana'

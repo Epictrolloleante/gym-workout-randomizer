@@ -5,10 +5,11 @@ import { MapaMuscular } from './componentes/MapaMuscular';
 import { EQUIPO } from './data/ejercicios';
 import { DISTRIBUCIONES, PLANTILLAS } from './data/plantillas';
 import type { BloqueCardio, Config, ItemRutina, MaquinaCardio, Rutina, TipoDia } from './data/tipos';
-import { CONFIG_INICIAL, diasDesdeAbdomen, diasPorSemana, recientes, useConfig, useHistorial, useRutinaActual } from './estado';
+import { CONFIG_INICIAL, useConfig, useHistorial, useRutinaActual } from './estado';
+import { diasPorSemana, iniciarSesion, recientes, registrarSesion } from './sesion';
 import { cambiarCardio, MAQUINAS } from './generador/cardio';
-import { cambiarEjercicio, generarRutina, type Contexto } from './generador/generar';
-import { diaQueToca, distribucionActiva, recomendarDistribucion, tocaAbdomen } from './generador/rotacion';
+import { cambiarEjercicio, type Contexto } from './generador/generar';
+import { diaQueToca, distribucionActiva, recomendarDistribucion } from './generador/rotacion';
 
 type Pantalla = 'hoy' | 'rutina' | 'catalogo' | 'ajustes';
 
@@ -34,24 +35,15 @@ export default function App() {
   });
 
   function generar(tipoDia: TipoDia) {
-    const conAbdomen = tocaAbdomen(config, tipoDia, diasDesdeAbdomen(historial));
-    setRutina(generarRutina({ tipoDia, conAbdomen }, ctx(tipoDia)));
+    setRutina(iniciarSesion(config, historial, tipoDia, Math.random));
     setPantalla('rutina');
   }
 
   function terminar() {
     if (!rutina) return;
-    setHistorial([
-      ...historial,
-      {
-        fecha: new Date().toISOString().slice(0, 10),
-        tipoDia: rutina.tipoDia,
-        ejercicios: rutina.ejercicios.map((it) => it.ejercicio.id),
-        abdomen: rutina.abdomen.length > 0,
-        distribucion: config.distribucion,
-      },
-    ].slice(-100));
-    if (rutina.tipoDia === diaQueToca(config)) setConfig({ ...config, posicion: config.posicion + 1 });
+    const r = registrarSesion(config, historial, rutina);
+    setHistorial(r.historial);
+    setConfig(r.config);
     setRutina(null);
     setPantalla('hoy');
   }

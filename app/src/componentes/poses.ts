@@ -12,7 +12,7 @@ export type Articulacion =
 export type Punto = [number, number];
 export type Pose = Partial<Record<Articulacion, Punto>> & Record<'cab' | 'hom' | 'cod' | 'man' | 'cad' | 'rod' | 'tob' | 'pie', Punto>;
 
-export type Escena = 'tapete' | 'ninguna' | 'asiento' | 'banco' | 'banco-inclinado' | 'banco-hip' | 'paralelas' | 'escalon' | 'silla-romana' | 'asiento-fondos' | 'predicador' | 'banco-bajo' | 'banco-arana' | 'maquina-abdomen' | 'banco-frente';
+export type Escena = 'tapete' | 'ninguna' | 'asiento' | 'banco' | 'banco-inclinado' | 'banco-hip' | 'paralelas' | 'escalon' | 'silla-romana' | 'asiento-fondos' | 'predicador' | 'banco-bajo' | 'banco-arana' | 'maquina-abdomen' | 'banco-frente' | 'maquina-frente' | 'prensa';
 
 export interface Animacion {
   a: Pose;
@@ -65,6 +65,30 @@ const TORSO_INCLINADO = con(PARADO, {
 });
 
 export const ANIMACIONES: Record<Patron, Animacion> = {
+  prensa: {
+    // Prensa 45°: recostado en el respaldo, empuja la plataforma en diagonal.
+    escena: 'prensa',
+    a: { cab: [34, 88], hom: [46, 104], cod: [62, 132], man: [76, 146], cad: [72, 146], rod: [98, 106], tob: [128, 126], pie: [136, 120] },
+    b: { cab: [34, 88], hom: [46, 104], cod: [62, 132], man: [76, 146], cad: [72, 146], rod: [110, 120], tob: [144, 90], pie: [152, 84] },
+  },
+  'pantorrilla-prensa': {
+    // En la prensa con piernas casi estiradas: solo se mueve el tobillo (empuja con la punta).
+    escena: 'prensa',
+    a: { cab: [34, 88], hom: [46, 104], cod: [62, 132], man: [76, 146], cad: [72, 146], rod: [110, 120], tob: [144, 90], pie: [146, 80] },
+    b: { cab: [34, 88], hom: [46, 104], cod: [62, 132], man: [76, 146], cad: [72, 146], rod: [110, 120], tob: [144, 90], pie: [156, 82] },
+  },
+  'press-maquina': {
+    // Sentado con la espalda en el respaldo: empuja las manijas al frente.
+    escena: 'asiento',
+    a: { cab: [82, 56], hom: [82, 78], cod: [64, 92], man: [88, 84], cad: [82, 132], rod: [120, 134], tob: [122, 172], pie: [134, 176] },
+    b: { cab: [82, 56], hom: [82, 78], cod: [106, 82], man: [130, 80], cad: [82, 132], rod: [120, 134], tob: [122, 172], pie: [134, 176] },
+  },
+  'press-maquina-alto': {
+    // Igual pero el empuje va hacia arriba en diagonal (pecho superior).
+    escena: 'asiento',
+    a: { cab: [82, 56], hom: [82, 78], cod: [64, 90], man: [88, 78], cad: [82, 132], rod: [120, 134], tob: [122, 172], pie: [134, 176] },
+    b: { cab: [82, 56], hom: [82, 78], cod: [104, 68], man: [122, 52], cad: [82, 132], rod: [120, 134], tob: [122, 172], pie: [134, 176] },
+  },
   sentadilla: {
     escena: 'ninguna',
     a: con(PARADO, { cod: [88, 64], man: [96, 52] }),
@@ -108,6 +132,12 @@ export const ANIMACIONES: Record<Patron, Animacion> = {
   },
   abduccion: { escena: 'ninguna', frente: true, a: FRENTE_SENTADO, b: con(FRENTE_SENTADO, PIERNAS_ABIERTAS) },
   aduccion: { escena: 'ninguna', frente: true, a: con(FRENTE_SENTADO, PIERNAS_ABIERTAS), b: FRENTE_SENTADO },
+  'abduccion-pie': {
+    // De frente, tobillera en la polea baja del lado contrario: la pierna se abre hacia un lado.
+    escena: 'ninguna', frente: true, polea: [30, 188], poleaEn: 'tob2',
+    a: con(FRENTE_PARADO, { cod: [76, 92], man: [90, 104], cod2: [124, 92], man2: [110, 104], rod2: [110, 146], tob2: [112, 184], pie2: [120, 188] }),
+    b: con(FRENTE_PARADO, { cod: [76, 92], man: [90, 104], cod2: [124, 92], man2: [110, 104], rod2: [126, 142], tob2: [146, 176], pie2: [154, 178] }),
+  },
   'patada-gluteo': {
     escena: 'ninguna', polea: [30, 186], poleaEn: 'tob2',
     a: con(PARADO, { hom: [106, 54], cab: [112, 34], cod: [114, 72], man: [124, 86] }),
@@ -224,10 +254,11 @@ export const ANIMACIONES: Record<Patron, Animacion> = {
     b: con(mover(PARADO, 0, 10), { cod: [106, 34], man: [108, 8] }),
   },
   'ext-triceps-polea': {
-    // De espaldas a la polea, paso al frente y torso inclinado: codos junto a la cabeza, extiende hacia adelante.
-    escena: 'ninguna', polea: [6, 54],
-    a: { cab: [122, 40], hom: [112, 58], cod: [130, 42], man: [112, 32], cad: [96, 108], rod: [108, 146], tob: [120, 184], pie: [132, 188], rod2: [88, 146], tob2: [70, 182], pie2: [80, 188] },
-    b: { cab: [122, 40], hom: [112, 58], cod: [130, 42], man: [156, 30], cad: [96, 108], rod: [108, 146], tob: [120, 184], pie: [132, 188], rod2: [88, 146], tob2: [70, 182], pie2: [80, 188] },
+    // De espaldas a la polea, paso al frente y torso inclinado. Codos junto a la cabeza apuntando
+    // al frente; la cuerda pasa por encima del hombro y se extiende hacia adelante y arriba.
+    escena: 'ninguna', polea: [8, 64],
+    a: { cab: [132, 62], hom: [114, 78], cod: [140, 50], man: [114, 46], cad: [90, 122], rod: [112, 154], tob: [124, 186], pie: [134, 188], rod2: [78, 154], tob2: [62, 184], pie2: [70, 188] },
+    b: { cab: [132, 62], hom: [114, 78], cod: [140, 50], man: [166, 24], cad: [90, 122], rod: [112, 154], tob: [124, 186], pie: [134, 188], rod2: [78, 154], tob2: [62, 184], pie2: [70, 188] },
   },
   pushdown: {
     // De frente a la polea alta, codos pegados: extiende hasta abajo.
@@ -267,6 +298,12 @@ export const ANIMACIONES: Record<Patron, Animacion> = {
     escena: 'ninguna', frente: true,
     a: con(FRENTE_PARADO, { cod: [62, 60], man: [42, 70], cod2: [138, 60], man2: [158, 70] }),
     b: con(FRENTE_PARADO, { cod: [86, 68], man: [98, 74], cod2: [114, 68], man2: [102, 74] }),
+  },
+  'apertura-maquina': {
+    // Peck deck de frente: sentado, codos a la altura del hombro sobre los cojines; se juntan al centro.
+    escena: 'maquina-frente', frente: true,
+    a: con(FRENTE_SENTADO, { cod: [50, 80], man: [48, 54], cod2: [150, 80], man2: [152, 54] }),
+    b: con(FRENTE_SENTADO, { cod: [76, 86], man: [82, 60], cod2: [124, 86], man2: [118, 60] }),
   },
   'curl-muneca': {
     escena: 'asiento',

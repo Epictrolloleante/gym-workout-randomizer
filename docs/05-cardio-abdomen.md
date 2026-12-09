@@ -34,7 +34,8 @@ Circuito de 10–12 min con mancuernas y tapete: sentadilla goblet, remo, step-u
 ### Reglas
 - **Mínimo 1 vez por semana garantizado**; lo ideal son 2.
 - Se asigna a días específicos de cada distribución (ver [`02-distribuciones.md`](02-distribuciones.md)), evitando días de pierna.
-- **Regla de rescate:** si en los últimos 7 días no hubo abdomen, la siguiente sesión lo incluye sin importar el tipo de día.
+- **Regla de rescate:** si pasaron 5 días o más sin abdomen, la siguiente sesión lo incluye sin importar el tipo de día. (Con 7 días, la simulación mostró huecos de 10–11 días cuando las visitas quedaban espaciadas.)
+- **Si la máquina de cardio está ocupada**, se cambia primero a una de las que suelen estar libres; las marcadas como "poco disponibles" (caminadora) solo como último recurso, y si todas están ocupadas, circuito con mancuernas.
 - Va **después de las pesas y antes del cardio**.
 
 ### Plantilla del bloque (~8–10 min)

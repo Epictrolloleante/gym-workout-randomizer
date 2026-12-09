@@ -148,6 +148,7 @@ describe('rotación y abdomen', () => {
   it('abdomen asignado y regla de rescate', () => {
     expect(tocaAbdomen(config(), 'torso', 1)).toBe(true);
     expect(tocaAbdomen(config(), 'pierna', 2)).toBe(false);
-    expect(tocaAbdomen(config(), 'pierna', 8)).toBe(true);
+    expect(tocaAbdomen(config(), 'pierna', 4)).toBe(false);
+    expect(tocaAbdomen(config(), 'pierna', 5)).toBe(true);
   });
 });

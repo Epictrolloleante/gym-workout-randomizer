@@ -40,8 +40,8 @@ export const PLANTILLAS: Record<TipoDia, Plantilla> = {
       c('hombro-lateral', 1, 1),
       c('triceps', 1, 1, ['cabeza']),
       c('triceps', 1, 1, ['pegado']),
+      c('hombro-press', 1, 1),
       c('pecho-apertura', 0, 1),
-      c('hombro-press', 0, 1),
     ],
   },
   jalon: {

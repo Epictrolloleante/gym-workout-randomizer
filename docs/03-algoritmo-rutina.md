@@ -106,4 +106,10 @@ En pareja alternando series, el descanso de uno es la serie del otro, así que l
 - [ ] 1000 generaciones de cualquier día → duración dentro del rango [mín, máx] configurado.
 - [ ] Ninguna rutina tiene ejercicios fuera del equipo disponible.
 - [ ] Ningún ejercicio se repite dentro de la misma sesión.
-- [ ] Con historial, no aparecen ejercicios de las últimas 2 sesiones del mismo tipo (si hay alternativas).
+- [x] Con historial, no aparecen ejercicios de las últimas 2 sesiones del mismo tipo **ni de las 2 últimas sesiones de cualquier tipo** (si hay alternativas). Simulación: 1% de repetición.
+
+## Simulación de uso (2026-12-09)
+
+`app/src/simulacion.test.ts` simula 40 parejas × 12 semanas con días de gym al azar (3–5/semana), 15% de veces eligiendo otro día, cambio de distribución a media simulación y una semana con equipo descompuesto. Usa las mismas funciones que la app (`src/sesion.ts`: `iniciarSesion`, `registrarSesion`). Verifica en cada sesión: duración en rango, sin repetidos, compuesto primero, equipo disponible, regla de abdomen, avance de rotación y variedad.
+
+Además se recorrió la app en Chrome con `?fecha=AAAA-MM-DD` (hace creer a la app que es ese día) durante 3 semanas simuladas.

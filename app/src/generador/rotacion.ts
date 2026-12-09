@@ -12,13 +12,16 @@ export function diaQueToca(config: Config): TipoDia {
 }
 
 /**
- * Abdomen: si el día lo tiene asignado, o regla de rescate
- * (7+ días sin abdomen → se mete en la siguiente sesión, sea el día que sea).
+ * Abdomen: si el día lo tiene asignado, o regla de rescate.
+ * Rescate a partir de 5 días sin abdomen (no 7): si se esperara a 7, con visitas espaciadas
+ * podían pasar 10–11 días sin abdomen (detectado en la simulación de 12 semanas).
  */
+export const DIAS_RESCATE_ABDOMEN = 5;
+
 export function tocaAbdomen(config: Config, tipoDia: TipoDia, diasDesdeAbdomen: number | null): boolean {
   const d = distribucionActiva(config);
   if (d.diasAbdomen.includes(tipoDia)) return true;
-  return diasDesdeAbdomen !== null && diasDesdeAbdomen >= 7;
+  return diasDesdeAbdomen !== null && diasDesdeAbdomen >= DIAS_RESCATE_ABDOMEN;
 }
 
 /** Recomienda otra distribución según los días promedio por semana, evitando las recientes. */

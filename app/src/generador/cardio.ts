@@ -79,7 +79,9 @@ export function generarCardio(tipoDia: TipoDia, config: Config, rng: Rng, minuto
  */
 export function cambiarCardio(actual: BloqueCardio, descartadas: MaquinaCardio[], config: Config, rng: Rng): BloqueCardio {
   const excluir = [...descartadas, actual.maquina];
-  const maquina = elegirMaquina(config, rng, excluir);
+  // Si está ocupada, primero las que suelen estar libres; las "poco disponibles" solo como último recurso.
+  const libres = MAQUINAS.filter((m) => !excluir.includes(m.id) && !config.cardioPocoDisponible.includes(m.id));
+  const maquina = libres.length ? libres[Math.floor(rng() * libres.length)].id : elegirMaquina(config, rng, excluir);
   if (!maquina) {
     return { maquina: 'circuito', formato: 'Circuito con mancuernas', detalle: CIRCUITO, minutos: Math.min(actual.minutos, 12) };
   }
