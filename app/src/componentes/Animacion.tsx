@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Ejercicio } from '../data/tipos';
-import { ANIMACIONES, type Articulacion, type Escena, type Pose, type Punto } from './poses';
+import { ANIMACIONES, type Animacion as Anim, type Articulacion, type Escena, type Pose, type Punto } from './poses';
+import { animacion3D, interpolar3, proyectar, punto3D, type P3, type Pose3 } from './tresd';
 
 const PERIODO_MS = 2400;
 
@@ -140,12 +141,20 @@ function implemento(ej: Ejercicio, tienePolea: boolean): Implemento {
   return 'maquina';
 }
 
-export function Animacion({ ejercicio, activa = true, className }: { ejercicio: Ejercicio; activa?: boolean; className?: string }) {
+export function Animacion({ ejercicio, activa = true, className, angulo }: {
+  ejercicio: Ejercicio; activa?: boolean; className?: string;
+  /** Si se da, se muestra el monito 3D desde ese ángulo (0 frente, 90 lado, 180 espalda). */
+  angulo?: number;
+}) {
   // Respaldo por si llega un patrón desconocido (datos viejos): mejor un monito quieto que una pantalla en blanco.
   const anim = ANIMACIONES[ejercicio.patron] ?? ANIMACIONES.encogimiento;
   const [t, subiendoAnim] = useFase(activa && POSE_FIJA === null);
   const subiendo = POSE_FIJA !== null ? POSE_FIJA < 0.5 : subiendoAnim;
   const nota = ejercicio.notas?.[subiendo ? 0 : 1];
+  if (angulo !== undefined || anim.tresD) {
+    const fase3 = POSE_FIJA ?? (activa ? t : 0.5);
+    return <Vista3D ejercicio={ejercicio} anim={anim} fase={fase3} grados={angulo ?? anim.tresD!.angulo} elevacion={angulo === undefined ? anim.tresD?.elevacion : undefined} nota={nota} className={className} />;
+  }
   const frente = !!anim.frente;
   const fase = POSE_FIJA ?? (activa ? t : 0.5);
   const p = interpolar(completar(anim.a, frente), completar(anim.b, frente), fase);
@@ -283,6 +292,164 @@ export function Animacion({ ejercicio, activa = true, className }: { ejercicio: 
           <text x="11" y="19.5" fill="#fff" fontSize="12" fontWeight="700" fontFamily="system-ui, sans-serif">{nota}</text>
         </g>
       )}
+    </svg>
+  );
+}
+
+/** Badge rojo con la nota del ejercicio (giro de palmas, agarre…). */
+function Nota({ texto }: { texto?: string }) {
+  if (!texto) return null;
+  return (
+    <g>
+      <rect x="4" y="4" width={Math.min(192, Math.max(60, texto.length * 7.2 + 14))} height="22" rx="11" fill="#ef4444" />
+      <text x="11" y="19.5" fill="#fff" fontSize="12" fontWeight="700" fontFamily="system-ui, sans-serif">{texto}</text>
+    </g>
+  );
+}
+
+const CADENA_1: Articulacion[] = ['hom', 'cod', 'man', 'cad', 'rod', 'tob', 'pie'];
+const CADENA_2: Articulacion[] = ['hom2', 'cod2', 'man2', 'cad2', 'rod2', 'tob2', 'pie2'];
+
+/** Poses 3D de la animación (hechas a mano o convertidas del dibujo 2D). */
+function poses3D(ejercicio: Ejercicio, anim: Anim): [Pose3, Pose3] {
+  if (anim.tresD) return [anim.tresD.a, anim.tresD.b];
+  const frente = !!anim.frente;
+  const [a, b] = animacion3D(anim.a, anim.b, frente);
+  if (anim.barraHombros && implemento(ejercicio, !!anim.polea) === 'barra') {
+    // Barra apoyada atrás del cuello: manos abiertas a la altura de los hombros, codos abajo y atrás.
+    const hombros = (p: Pose3): Pose3 => {
+      const [, y, z] = p.hom;
+      return { ...p, man: [-30, y - 2, z - 6], man2: [30, y - 2, z - 6], cod: [-30, y + 22, z - 14], cod2: [30, y + 22, z - 14] };
+    };
+    return [hombros(a), hombros(b)];
+  }
+  if (!frente && (implemento(ejercicio, !!anim.polea) === 'barra' || anim.barraEntreManos)) {
+    // Con barra las manos van al ancho de hombros (el dibujo de lado no dice qué tan abiertas).
+    const ancho = (p: Pose3): Pose3 => ({ ...p, man: [-24, p.man[1], p.man[2]], man2: [24, p.man2[1], p.man2[2]], cod: [-26, p.cod[1], p.cod[2]], cod2: [26, p.cod2[1], p.cod2[2]] });
+    return [ancho(a), ancho(b)];
+  }
+  return [a, b];
+}
+
+/** El monito en 3D visto desde `grados`. Sin bancos ni máquinas: solo cuerpo, piso e implemento. */
+function Vista3D({ ejercicio, anim, fase, grados, elevacion, nota, className }: {
+  ejercicio: Ejercicio; anim: Anim; fase: number; grados: number; elevacion?: number; nota?: string; className?: string;
+}) {
+  const [pa, pb] = poses3D(ejercicio, anim);
+  const q = interpolar3(pa, pb, fase);
+  const v = {} as Record<Articulacion, P3>;
+  // Un poco desde arriba para que se entienda la profundidad (más si la animación lo pide).
+  const elev = elevacion ?? 12;
+  for (const k of Object.keys(q) as Articulacion[]) v[k] = proyectar(q[k], grados, elev);
+  const prof = (ks: Articulacion[]) => ks.reduce((s, k) => s + v[k][2], 0) / ks.length;
+  // El lado más cercano se dibuja encima y en blanco; el lejano detrás y en gris (si hay diferencia clara).
+  const d1 = prof(CADENA_1);
+  const d2 = prof(CADENA_2);
+  const cerca = d1 >= d2 ? CADENA_1 : CADENA_2;
+  const lejos = cerca === CADENA_1 ? CADENA_2 : CADENA_1;
+  const gris = Math.abs(d1 - d2) > 6 ? '#9ca3af' : '#e4e4e7';
+  const huesos = (c: Articulacion[]): [Articulacion, Articulacion][] => [[c[0], c[1]], [c[1], c[2]], [c[3], c[4]], [c[4], c[5]], [c[5], c[6]]];
+  const linea = ([x, y]: [Articulacion, Articulacion], color: string, ancho = 8) => (
+    <line key={x + y + color + ancho} x1={v[x][0]} y1={v[x][1]} x2={v[y][0]} y2={v[y][1]} stroke={color} strokeWidth={ancho} strokeLinecap="round" />
+  );
+  const frente = !!anim.frente;
+  const imp = implemento(ejercicio, !!anim.polea);
+  const p3 = (pt: P3) => proyectar(pt, grados, elev);
+  const segmento = (a: P3, b: P3, color: string, ancho: number, key: string) => {
+    const [x1, y1] = p3(a);
+    const [x2, y2] = p3(b);
+    return <line key={key} x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth={ancho} strokeLinecap="round" />;
+  };
+  const mas = (a: P3, d: P3): P3 => [a[0] + d[0], a[1] + d[1], a[2] + d[2]];
+  const medio = (a: P3, b: P3): P3 => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+  const lado = -15;
+
+  // Banco o asiento sencillo (gris) para las escenas que lo tienen; usa la pose inicial para no moverse.
+  const mueble: React.ReactNode[] = [];
+  if (!['ninguna', 'tapete', 'paralelas', 'barra-dominadas', 'escalon'].includes(anim.escena)) {
+    const hom: P3 = [0, (pa.hom[1] + pa.hom2[1]) / 2, (pa.hom[2] + pa.hom2[2]) / 2];
+    const cad: P3 = [0, (pa.cad[1] + pa.cad2[1]) / 2, (pa.cad[2] + pa.cad2[2]) / 2];
+    const acostado = Math.abs(hom[1] - cad[1]) < 34;
+    const desde: P3 = acostado ? [0, hom[1] + 10, hom[2]] : [0, cad[1] + 9, cad[2] - 10];
+    const hasta: P3 = [0, cad[1] + 9, cad[2] + (acostado ? 0 : 14)];
+    for (const [k, punta] of [['a', desde], ['b', hasta]] as const) {
+      mueble.push(segmento(punta, [punta[0], 188, punta[2]], '#52525b', 5, 'pata' + k));
+    }
+    mueble.push(segmento(desde, hasta, '#52525b', 14, 'asiento'));
+  }
+  const implementos: React.ReactNode[] = [];
+  if (imp === 'mancuerna') {
+    const eje: P3 = anim.mancuernaVertical ? [0, 11, 0] : [9, 0, 0];
+    for (const m of [q.man, q.man2]) implementos.push(segmento(mas(m, [-eje[0], -eje[1], -eje[2]]), mas(m, eje), '#ef4444', 8, 'mc' + m.join()));
+  }
+  if (imp === 'barra') {
+    const a: P3 = [Math.min(q.man[0], q.man2[0]) - 16, (q.man[1] + q.man2[1]) / 2, (q.man[2] + q.man2[2]) / 2];
+    const b: P3 = [Math.max(q.man[0], q.man2[0]) + 16, a[1], a[2]];
+    implementos.push(segmento(a, b, '#ef4444', 4, 'barra'));
+    const rx = 11 * Math.abs(Math.sin((grados * Math.PI) / 180)) + 2;
+    for (const e of [a, b]) {
+      const [x, y] = p3(e);
+      implementos.push(<ellipse key={'disco' + e[0]} cx={x} cy={y} rx={rx} ry="12" fill="none" stroke="#ef4444" strokeWidth="3" />);
+    }
+  }
+  if (imp === 'polea' && anim.polea) {
+    const ancla = punto3D(anim.polea, frente);
+    const destino = anim.poleaEn === 'manos' ? medio(q.man, q.man2) : anim.poleaEn === 'tob2' ? q.tob2 : q.man;
+    const [ax, ay] = p3(ancla);
+    implementos.push(<circle key="polea" cx={ax} cy={ay} r="5" fill="#71717a" />);
+    implementos.push(<line key="cable" x1={ax} y1={ay} x2={p3(destino)[0]} y2={p3(destino)[1]} stroke="#a1a1aa" strokeWidth="1.5" strokeDasharray="3 2" />);
+    if (anim.polea2) {
+      const ancla2 = punto3D(anim.polea2, frente);
+      const [bx, by] = p3(ancla2);
+      implementos.push(<circle key="polea2" cx={bx} cy={by} r="5" fill="#71717a" />);
+      implementos.push(<line key="cable2" x1={bx} y1={by} x2={p3(q.man2)[0]} y2={p3(q.man2)[1]} stroke="#a1a1aa" strokeWidth="1.5" strokeDasharray="3 2" />);
+    }
+    if (anim.barraEntreManos) implementos.push(segmento(mas(q.man, [-8, 0, 0]), mas(q.man2, [8, 0, 0]), '#ef4444', 5, 'barra-polea'));
+    else implementos.push(<circle key="agarre" cx={p3(destino)[0]} cy={p3(destino)[1]} r="4" fill="#ef4444" />);
+  }
+  if (imp === 'maquina') {
+    if (anim.palanca) {
+      const piv = punto3D(anim.palanca, frente, lado);
+      implementos.push(segmento(piv, q.man, '#71717a', 7, 'palanca'));
+      if (anim.palanca2) implementos.push(segmento(punto3D(anim.palanca2, frente, -lado), q.man2, '#71717a', 7, 'palanca2'));
+    }
+    if (['prensa', 'pantorrilla-prensa'].includes(ejercicio.patron)) {
+      implementos.push(segmento(mas(q.pie, [-6, 0, 0]), mas(q.pie2, [6, 0, 0]), '#ef4444', 8, 'plataforma'));
+    } else if (['ext-rodilla', 'curl-femoral', 'curl-femoral-acostado'].includes(ejercicio.patron)) {
+      implementos.push(segmento(mas(q.tob, [-4, 0, 0]), mas(q.tob2, [4, 0, 0]), '#ef4444', 8, 'rodillo'));
+    } else if (ejercicio.patron === 'dominada') {
+      implementos.push(segmento(mas(q.man, [-8, 0, 0]), mas(q.man2, [8, 0, 0]), '#ef4444', 5, 'barra-dom'));
+    } else if (!['pantorrilla'].includes(ejercicio.patron)) {
+      for (const m of [q.man, q.man2]) implementos.push(<circle key={'agarre' + m.join()} cx={p3(m)[0]} cy={p3(m)[1]} r="4" fill="#ef4444" />);
+    }
+  }
+
+  const torso = [v.hom, v.hom2, v.cad2, v.cad].map((k) => `${k[0]},${k[1]}`).join(' ');
+  const cuello = [(v.hom[0] + v.hom2[0]) / 2, (v.hom[1] + v.hom2[1]) / 2];
+  const brazoCerca: [Articulacion, Articulacion][] = [[cerca[0], cerca[1]], [cerca[1], cerca[2]]];
+  // Si la cabeza queda detrás del tronco (p. ej. inclinado visto de espaldas), se dibuja antes para que la tape.
+  const cabezaAtras = v.cab[2] < prof(['hom', 'hom2', 'cad', 'cad2']) - 15;
+  const cabeza = (
+    <g>
+      <line x1={v.cab[0]} y1={v.cab[1]} x2={cuello[0]} y2={cuello[1]} stroke="#e4e4e7" strokeWidth="6" strokeLinecap="round" />
+      <circle cx={v.cab[0]} cy={v.cab[1]} r="11" fill="#e4e4e7" stroke="#18181b" strokeWidth="3" />
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 200 200" className={className} role="img" aria-label={`Animación 3D: ${ejercicio.nombre}`}>
+      <ellipse cx="100" cy={140 + 48 * Math.cos((elev * Math.PI) / 180)} rx="80" ry={6 + 40 * Math.sin((elev * Math.PI) / 180)} fill="#27272a" />
+      {mueble}
+      {cabezaAtras && cabeza}
+      {huesos(lejos).map((h) => linea(h, gris))}
+      <polygon points={torso} fill="#e4e4e7" stroke="#e4e4e7" strokeWidth="6" strokeLinejoin="round" />
+      {/* Grosor del tronco: así no se ve plano desde ningún ángulo. */}
+      <line x1={cuello[0]} y1={cuello[1] + 6} x2={(v.cad[0] + v.cad2[0]) / 2} y2={(v.cad[1] + v.cad2[1]) / 2} stroke="#e4e4e7" strokeWidth="20" strokeLinecap="round" />
+      {huesos(cerca).slice(2).map((h) => linea(h, '#e4e4e7'))}
+      {brazoCerca.map((h) => linea(h, '#18181b', 12))}
+      {brazoCerca.map((h) => linea(h, '#e4e4e7'))}
+      {!cabezaAtras && cabeza}
+      {implementos}
+      <Nota texto={nota} />
     </svg>
   );
 }

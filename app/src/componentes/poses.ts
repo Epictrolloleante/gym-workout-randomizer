@@ -1,4 +1,5 @@
 import type { Patron } from '../data/tipos';
+import type { Pose3 } from './tresd';
 
 /**
  * Esqueleto 2D en un lienzo de 200×200 (piso en y=188).
@@ -32,6 +33,8 @@ export interface Animacion {
   piernasAtras?: boolean;
   /** Segundo brazo de máquina para la otra mano (máquinas con dos palancas). */
   palanca2?: Punto;
+  /** Poses hechas directamente en 3D y ángulo con el que se muestran por defecto. */
+  tresD?: { a: Pose3; b: Pose3; angulo: number; elevacion?: number };
   /** Vista de frente (las extremidades del otro lado se separan). */
   frente?: boolean;
   /** Con barra, la barra va sobre los hombros (zancada, pantorrilla). */
@@ -358,14 +361,23 @@ export const ANIMACIONES: Record<Patron, Animacion> = {
     b: con(FRENTE_PARADO, { cod: [60, 54], man: [36, 56], cod2: [118, 80], man2: [126, 70] }),
   },
   pajaros: {
-    // De frente e inclinado ~90°: la cadera queda atrás (arriba en el dibujo) y las piernas detrás del
-    // torso; la cabeza cuelga entre los hombros. Los brazos se abren como alas.
-    escena: 'ninguna', frente: true, mancuernaVertical: true, piernasAtras: true,
-    a: { cab: [100, 104], hom: [82, 90], hom2: [118, 90], cod: [80, 116], man: [82, 142], cod2: [120, 116], man2: [118, 142],
-      cad: [90, 66], cad2: [110, 66], rod: [84, 128], rod2: [116, 128], tob: [88, 184], tob2: [112, 184], pie: [80, 188], pie2: [120, 188] },
-    b: { cab: [100, 104], hom: [82, 90], hom2: [118, 90], cod: [58, 96], man: [34, 102], cod2: [142, 96], man2: [166, 102],
-      cad: [90, 66], cad2: [110, 66], rod: [84, 128], rod2: [116, 128], tob: [88, 184], tob2: [112, 184], pie: [80, 188], pie2: [120, 188] },
+    // Hecho en 3D y mostrado en vista ¾: así se ve a la vez la espalda casi horizontal (inclinado)
+    // y los brazos abriéndose hacia los lados como alas.
+    escena: 'ninguna', frente: true, mancuernaVertical: true,
+    a: FRENTE_PARADO, b: FRENTE_PARADO,
+    tresD: {
+      angulo: 28, elevacion: 28,
+      a: {
+        cab: [0, 100, 62], hom: [-15, 98, 40], hom2: [15, 98, 40], cod: [-16, 124, 42], cod2: [16, 124, 42], man: [-15, 150, 42], man2: [15, 150, 42],
+        cad: [-9, 106, -12], cad2: [9, 106, -12], rod: [-10, 146, 4], rod2: [10, 146, 4], tob: [-10, 184, -4], tob2: [10, 184, -4], pie: [-10, 188, 9], pie2: [10, 188, 9],
+      },
+      b: {
+        cab: [0, 100, 62], hom: [-15, 98, 40], hom2: [15, 98, 40], cod: [-42, 102, 40], cod2: [42, 102, 40], man: [-68, 104, 40], man2: [68, 104, 40],
+        cad: [-9, 106, -12], cad2: [9, 106, -12], rod: [-10, 146, 4], rod2: [10, 146, 4], tob: [-10, 184, -4], tob2: [10, 184, -4], pie: [-10, 188, 9], pie2: [10, 188, 9],
+      },
+    },
   },
+
 
 
   'pajaros-maquina': {

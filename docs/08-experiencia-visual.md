@@ -30,6 +30,17 @@ Para máquinas específicas (sentadilla perfecta, hack, brazo articulado, rodill
 - Un patrón sirve para muchas variantes (ej. "sentadilla" sirve para barra, Smith, hack y sentadilla perfecta).
 - Patrones previstos: sentadilla, bisagra (rumano), hip thrust, zancada, extensión de rodilla, curl femoral, pantorrilla, press horizontal, press inclinado, press vertical, apertura, remo, jalón vertical, pullover, curl, extensión de tríceps sobre la cabeza, pushdown, elevación lateral, pájaros, crunch, plancha.
 
+### Varias perspectivas (monito 3D)
+
+Al abrir un ejercicio (detalle en la rutina o tocando una tarjeta del Catálogo) hay botones **Original · Frente · ¾ · Lado · Atrás** y se puede **arrastrar el dibujo para girarlo**.
+
+- **Original**: el dibujo 2D con su banco/máquina.
+- Las demás vistas usan el monito en 3D (`componentes/tresd.ts`): las poses 2D se pasan a 3D usando el largo de cada hueso (si un hueso se ve más corto de lo que mide, la diferencia es profundidad: hacia afuera en dibujos de lado, hacia adelante en dibujos de frente).
+- Reglas extra: con barra las manos van al ancho de hombros, barra en la espalda en sentadilla trasera, rodillas que se abren al doblar la cadera, banco/asiento gris sencillo, cabeza oculta tras el tronco cuando toca.
+- Vista 3D sin máquinas detalladas: solo cuerpo, banco y el implemento (barra, mancuernas, cable, palanca).
+- Un patrón puede definir sus poses directamente en 3D (`tresD`) con su ángulo y altura de cámara; se muestra así también en la tarjeta. Se usa en **elevación posterior (pájaros)**, que de lado o de frente no se entendía: en vista ¾ desde arriba se ve a la vez la espalda inclinada y los brazos abriéndose como alas.
+- Un modelo humano 3D con músculos (tipo apps comerciales) se descartó: exigiría modelar/animar ~95 movimientos con captura de movimiento.
+
 ## Pantalla de rutina (boceto)
 
 ```

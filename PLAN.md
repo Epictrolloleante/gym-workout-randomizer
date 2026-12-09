@@ -76,6 +76,8 @@ Leyenda: `[x]` hecho · `[~]` en progreso · `[ ]` pendiente
 - [x] Animaciones nuevas: prensa 45°, pantorrilla en prensa, press de pecho en máquina sentado, peck deck, abducción de pie en polea, extensión de tríceps en polea rehecha — 2026-12-09
 - [x] Press Arnold de frente (se ve cómo abren los codos), rieles en todo lo de Smith, palanca en máquinas de pecho/hombro — 2026-12-09
 - [x] 3ª ronda de animaciones: jalón ancho de frente, jalón articulado con palanca, dominada asistida con cojín, riel fijo en Smith, pájaros inclinados / en máquina / en polea cruzada, curl por detrás, predicador, concentrado, martillo (mancuerna y cuerda), curl en polea, planchas y crunch inverso — 2026-12-09
+- [x] Jalón cerrado/articulado de frente, crunch y press en banco declinado, pájaros renombrado a «elevación posterior» — 2026-12-09
+- [x] Visor con varias perspectivas (Original/Frente/¾/Lado/Atrás + arrastrar para girar) con monito 3D; elevación posterior hecha en 3D — 2026-12-09
 - [ ] Escenas específicas por máquina (hack, sentadilla perfecta)
 
 ### 1.5 Entrega

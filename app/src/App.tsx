@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Animacion } from './componentes/Animacion';
+import { Visor } from './componentes/Visor';
 import { Galeria } from './componentes/Galeria';
 import { MapaMuscular } from './componentes/MapaMuscular';
 import { EQUIPO } from './data/ejercicios';
@@ -268,7 +269,7 @@ function Detalle({ it, onCerrar }: { it: ItemRutina; onCerrar: () => void }) {
           <h2 className="text-2xl font-black">{ej.nombre}</h2>
           <button onClick={onCerrar} className="rounded-full bg-zinc-800 px-4 py-2 text-xl">✕</button>
         </div>
-        <Animacion ejercicio={ej} className="w-full rounded-3xl bg-zinc-900" />
+        <Visor ejercicio={ej} />
         <div className="grid grid-cols-3 gap-2 text-center">
           <div className="rounded-2xl bg-zinc-900 p-3"><div className="text-3xl font-black">{it.series}</div><div className="text-xs text-zinc-400">series</div></div>
           <div className="rounded-2xl bg-zinc-900 p-3"><div className="text-3xl font-black">{it.reps}</div><div className="text-xs text-zinc-400">reps</div></div>
