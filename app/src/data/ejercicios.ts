@@ -62,7 +62,7 @@ export const EJERCICIOS: Ejercicio[] = [
 
   e('pantorrilla-parado', 'Pantorrilla parado', 'pantorrilla', 'aislamiento', ['pantorrilla-parado'], 'pantorrilla',
     ['pantorrilla'], [], ['+Baja hasta estirar', '+Pausa arriba 1 s', '-No rebotes']),
-  e('pantorrilla-sentado', 'Pantorrilla sentado', 'pantorrilla', 'aislamiento', ['pantorrilla-sentado'], 'pantorrilla',
+  e('pantorrilla-sentado', 'Pantorrilla sentado', 'pantorrilla', 'aislamiento', ['pantorrilla-sentado'], 'pantorrilla-sentado',
     ['pantorrilla'], [], ['+Baja hasta estirar', '+Pausa arriba 1 s', '-No rebotes']),
   e('pantorrilla-prensa', 'Pantorrilla en prensa', 'pantorrilla', 'aislamiento', ['prensa'], 'pantorrilla-prensa',
     ['pantorrilla'], [], ['+Puntas en la orilla', '+Rango completo', '-No dobles rodillas']),
@@ -194,13 +194,13 @@ export const EJERCICIOS: Ejercicio[] = [
   // Pierna
   e('sentadilla-frontal-smith', 'Sentadilla frontal en Smith', 'cuad-comp', 'compuesto', ['smith'], 'sentadilla',
     ['cuadriceps'], ['gluteo', 'abdomen'], ['+Barra sobre los hombros al frente', '+Codos arriba', '-No te vayas al frente']),
-  e('sentadilla-sumo', 'Sentadilla sumo con mancuerna', 'cuad-comp', 'accesorio', ['mancuernas'], 'sentadilla',
+  e('sentadilla-sumo', 'Sentadilla sumo con mancuerna', 'cuad-comp', 'accesorio', ['mancuernas'], 'sentadilla-sumo',
     ['aductores', 'gluteo'], ['cuadriceps'], ['+Pies abiertos, puntas afuera', '+Baja recto', '-Rodillas no hacia adentro']),
   e('prensa-pies-altos', 'Prensa con pies altos', 'cuad-comp', 'compuesto', ['prensa'], 'prensa',
     ['gluteo', 'femoral'], ['cuadriceps'], ['+Pies arriba en la plataforma', '+Empuja con talones', '-No despegues la cadera'], { notas: ['Pies arriba en la plataforma', 'Pies arriba en la plataforma'] }),
   e('prensa-unilateral', 'Prensa a una pierna', 'unilateral', 'accesorio', ['prensa'], 'prensa',
     ['cuadriceps', 'gluteo'], [], ['+Peso ligero', '+Rodilla alineada', '-No despegues la cadera'], { notas: ['Una pierna', 'Luego cambia de pierna'] }),
-  e('peso-muerto', 'Peso muerto con barra', 'cadera-comp', 'compuesto', ['rack'], 'bisagra',
+  e('peso-muerto', 'Peso muerto con barra', 'cadera-comp', 'compuesto', ['rack'], 'peso-muerto',
     ['gluteo', 'femoral', 'lumbar'], ['espalda-media', 'antebrazo'], ['+Barra pegada a las piernas', '+Espalda neutra', '-No jales con los brazos']),
   e('hip-thrust-barra', 'Hip thrust con barra', 'cadera-comp', 'compuesto', ['rack'], 'hip-thrust',
     ['gluteo'], ['femoral'], ['+Espalda alta en el banco', '+Aprieta 1 s arriba', '-No arquees la espalda']),
@@ -222,8 +222,6 @@ export const EJERCICIOS: Ejercicio[] = [
     ['abductores', 'gluteo'], [], ['+Grillete en el tobillo', '+Pierna hacia el lado', '-No inclines el torso'], { notas: ['Pierna hacia afuera', 'Regresa lento'] }),
   e('pantorrilla-smith', 'Pantorrilla parado en Smith', 'pantorrilla', 'aislamiento', ['smith'], 'pantorrilla',
     ['pantorrilla'], [], ['+Puntas en un disco', '+Pausa arriba', '-No rebotes']),
-  e('pantorrilla-hack', 'Pantorrilla en hack', 'pantorrilla', 'aislamiento', ['hack'], 'pantorrilla',
-    ['pantorrilla'], [], ['+Puntas en la orilla', '+Rango completo', '-No dobles rodillas']),
 
   // Pecho
   e('press-plano-smith', 'Press plano en Smith', 'pecho-plano', 'compuesto', ['smith'], 'press-horizontal',
@@ -246,7 +244,7 @@ export const EJERCICIOS: Ejercicio[] = [
     ['espalda-media', 'deltoide-posterior'], ['dorsal', 'biceps'], ['+Codos abiertos', '+Junta escápulas', '-No te eches atrás'], { notas: ['Agarre ancho', 'Codos abiertos'] }),
   e('remo-polea-unilateral', 'Remo a una mano en polea', 'esp-horizontal', 'accesorio', ['polea', 'remo-polea'], 'remo',
     ['dorsal', 'espalda-media'], ['biceps'], ['+Codo hacia la cadera', '+Estira al frente', '-No gires el torso'], { notas: ['Una mano', 'Luego cambia de mano'] }),
-  e('pullover-mancuerna', 'Pullover con mancuerna', 'esp-extra', 'aislamiento', ['mancuernas'], 'pullover',
+  e('pullover-mancuerna', 'Pullover con mancuerna', 'esp-extra', 'aislamiento', ['mancuernas'], 'pullover-mancuerna',
     ['dorsal', 'pecho'], ['triceps'], ['+Acostado en el banco', '+Brazos casi rectos', '-No bajes de más']),
   e('encogimientos-mancuernas', 'Encogimientos con mancuernas', 'esp-extra', 'aislamiento', ['mancuernas'], 'encogimiento',
     ['trapecio'], [], ['+Hombros a las orejas', '+Pausa arriba 1 s', '-No gires los hombros']),

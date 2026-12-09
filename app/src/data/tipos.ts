@@ -26,7 +26,7 @@ export type Musculo =
 export type Patron =
   | 'sentadilla' | 'prensa' | 'bisagra' | 'hip-thrust' | 'zancada' | 'ext-rodilla' | 'curl-femoral' | 'curl-femoral-acostado' | 'pantorrilla' | 'pantorrilla-prensa'
   | 'abduccion' | 'abduccion-pie' | 'aduccion' | 'patada-gluteo'
-  | 'press-horizontal' | 'press-declinado' | 'press-inclinado' | 'press-vertical' | 'press-arnold' | 'apertura' | 'bisagra-una' | 'hip-thrust-una' | 'pantorrilla-una' | 'apertura-banco' | 'apertura-inclinada' | 'cruce-polea' | 'cruce-polea-baja' | 'cruce-polea-alta' | 'apertura-maquina' | 'fondos' | 'fondos-pecho' | 'fondos-sentado'
+  | 'press-horizontal' | 'press-declinado' | 'press-inclinado' | 'press-vertical' | 'press-arnold' | 'apertura' | 'bisagra-una' | 'hip-thrust-una' | 'pantorrilla-una' | 'pantorrilla-sentado' | 'peso-muerto' | 'sentadilla-sumo' | 'pullover-mancuerna' | 'apertura-banco' | 'apertura-inclinada' | 'cruce-polea' | 'cruce-polea-baja' | 'cruce-polea-alta' | 'apertura-maquina' | 'fondos' | 'fondos-pecho' | 'fondos-sentado'
   | 'remo' | 'remo-inclinado' | 'jalon' | 'jalon-frente' | 'jalon-maquina' | 'jalon-cerrado' | 'dominada' | 'pullover'
   | 'encogimiento' | 'remo-menton'
   | 'face-pull' | 'curl-detras' | 'curl-inclinado' | 'curl-predicador' | 'curl-concentrado' | 'curl-arana'

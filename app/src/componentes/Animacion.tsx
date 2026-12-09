@@ -53,6 +53,9 @@ function EscenaSvg({ escena }: { escena: Escena }) {
   switch (escena) {
     case 'asiento':
       return <g fill={c}><rect x="66" y="136" width="58" height="8" rx="3" /><rect x="64" y="60" width="8" height="80" rx="3" /><rect x="92" y="144" width="6" height="44" /></g>;
+    case 'asiento-pantorrilla':
+      // Asiento sin respaldo y escalón para las puntas de los pies.
+      return <g fill={c}><rect x="62" y="136" width="50" height="8" rx="3" /><rect x="84" y="144" width="6" height="44" /><rect x="130" y="167" width="24" height="22" rx="2" /></g>;
     case 'banco':
       return <g fill={c}><rect x="28" y="152" width="104" height="8" rx="3" /><rect x="40" y="160" width="6" height="28" /><rect x="114" y="160" width="6" height="28" /></g>;
     case 'banco-inclinado':
@@ -130,9 +133,10 @@ export function Animacion({ ejercicio, activa = true, className, angulo }: {
   const [t, subiendoAnim] = useFase(activa && POSE_FIJA === null);
   const subiendo = POSE_FIJA !== null ? POSE_FIJA < 0.5 : subiendoAnim;
   const nota = ejercicio.notas?.[subiendo ? 0 : 1];
-  if (angulo !== undefined || anim.tresD) {
+  const defecto3D = anim.tresD ?? anim.vista3D;
+  if (angulo !== undefined || defecto3D) {
     const fase3 = POSE_FIJA ?? (activa ? t : 0.5);
-    return <Vista3D ejercicio={ejercicio} anim={anim} fase={fase3} grados={angulo ?? anim.tresD!.angulo} elevacion={angulo === undefined ? anim.tresD?.elevacion : undefined} nota={nota} className={className} />;
+    return <Vista3D ejercicio={ejercicio} anim={anim} fase={fase3} subiendo={subiendo} grados={angulo ?? defecto3D!.angulo} elevacion={angulo === undefined ? defecto3D?.elevacion : undefined} nota={nota} className={className} />;
   }
   const frente = !!anim.frente;
   const fase = POSE_FIJA ?? (activa ? t : 0.5);
@@ -154,6 +158,14 @@ export function Animacion({ ejercicio, activa = true, className, angulo }: {
   const rb = completar(anim.b, frente);
   // El riel va donde realmente pasa la barra (pose 3D ya corregida), así nunca se sale de él.
   const xProy = (pt: P3) => proyectar(pt, GRADOS, ELEV)[0];
+  // Máquinas de pierna: rodillo junto al tobillo, del lado que empuja (enfrente en extensiones, detrás en curl).
+  const palancaPierna: Punto | null = (() => {
+    if (!['ext-rodilla', 'curl-femoral', 'curl-femoral-acostado'].includes(ejercicio.patron)) return null;
+    const d = [p.tob[0] - p.rod[0], p.tob[1] - p.rod[1]];
+    const L = Math.hypot(d[0], d[1]) || 1;
+    const s = ejercicio.patron === 'curl-femoral' ? 1 : -1;
+    return [p.tob[0] - (d[0] / L) * 3 + s * (-d[1] / L) * 6, p.tob[1] - (d[1] / L) * 3 + s * (d[0] / L) * 6];
+  })();
   const rielX = anim.barraHombros ? (ra.hom[0] + rb.hom[0]) / 2 - 4 : (xProy(pa3.man) + xProy(pb3.man)) / 2;
 
   return (
@@ -200,8 +212,52 @@ export function Animacion({ ejercicio, activa = true, className, angulo }: {
           <line x1={p.man[0] - 8} y1={p.man[1]} x2={p.man2[0] + 8} y2={p.man2[1]} stroke={COLOR_IMPLEMENTO} strokeWidth="5" strokeLinecap="round" />
         </g>
       )}
+      {anim.torre !== undefined && (
+        // Torre de la polea: poste del piso hacia arriba, de donde se sostiene con las manos.
+        <line x1={anim.torre} y1="30" x2={anim.torre} y2="189" stroke="#52525b" strokeWidth="8" strokeLinecap="round" />
+      )}
+      {palancaPierna && (
+        // Brazo de la máquina: gira en la rodilla y empuja con el rodillo en el tobillo.
+        <g stroke="#71717a" strokeLinecap="round">
+          <line x1={p.rod[0]} y1={p.rod[1]} x2={palancaPierna[0]} y2={palancaPierna[1]} strokeWidth="5" />
+          <circle cx={p.rod[0]} cy={p.rod[1]} r="4" fill="#52525b" stroke="none" />
+        </g>
+      )}
+      {ejercicio.patron === 'pajaros-maquina' && (
+        // Brazos de la máquina que bajan del marco hasta cada agarradera.
+        <g stroke="#71717a" strokeWidth="5" strokeLinecap="round">
+          <line x1={p.man[0]} y1="34" x2={p.man[0]} y2={p.man[1] - 9} />
+          <line x1={p.man2[0]} y1="34" x2={p.man2[0]} y2={p.man2[1] - 9} />
+        </g>
+      )}
       <Cuerpo q={q3} grados={GRADOS} elev={ELEV} primarios={ejercicio.primarios} secundarios={ejercicio.secundarios} intensidad={fase} />
-      {imp === 'barra' && (
+      {ejercicio.patron === 'pajaros-maquina' && (
+        <g fill={COLOR_IMPLEMENTO}>
+          <rect x={p.man[0] - 3.5} y={p.man[1] - 10} width="7" height="20" rx="3" />
+          <rect x={p.man2[0] - 3.5} y={p.man2[1] - 10} width="7" height="20" rx="3" />
+        </g>
+      )}
+      {['abduccion', 'aduccion'].includes(ejercicio.patron) && (
+        // Cojines en las rodillas: por fuera (abductores) o por dentro (aductores).
+        <g fill={COLOR_IMPLEMENTO}>
+          {[[p.rod, -1], [p.rod2, 1]].map(([r, lado], i) => {
+            const [x, y] = r as Punto;
+            const dx = (ejercicio.patron === 'abduccion' ? 9 : -9) * (lado as number);
+            return <rect key={i} x={x + dx - 3.5} y={y - 14} width="7" height="22" rx="3" />;
+          })}
+        </g>
+      )}
+      {ejercicio.patron === 'pantorrilla-sentado' && (
+        // Cojín de la máquina sobre los muslos, junto a las rodillas.
+        <rect x={p.rod[0] - 16} y={p.rod[1] - 12} width="20" height="7" rx="3" fill={COLOR_IMPLEMENTO} />
+      )}
+      {imp === 'barra' && ejercicio.patron === 'peso-muerto' && (
+        <g>
+          <circle cx={p.man[0]} cy={p.man[1]} r="20" fill="none" stroke={COLOR_IMPLEMENTO} strokeWidth="4" />
+          <circle cx={p.man[0]} cy={p.man[1]} r="3" fill={COLOR_IMPLEMENTO} />
+        </g>
+      )}
+      {imp === 'barra' && ejercicio.patron !== 'peso-muerto' && (
         <g>
           <circle cx={p.man[0]} cy={p.man[1]} r="13" fill="none" stroke={COLOR_IMPLEMENTO} strokeWidth="4" />
           <circle cx={p.man[0]} cy={p.man[1]} r="3" fill={COLOR_IMPLEMENTO} />
@@ -221,6 +277,8 @@ export function Animacion({ ejercicio, activa = true, className, angulo }: {
           u = L > 4 ? [u[0] / L, u[1] / L] : [Math.SQRT1_2, -Math.SQRT1_2];
           const n: Punto = [-u[1], u[0]]; // hacia abajo-derecha: detrás de la plataforma
           const o = 13;
+          // Normal: pies al centro de la plataforma; pies altos: pies en la parte de arriba.
+          const alto = /altos/.test(ejercicio.id) ? 11 : 2;
           const r0: Punto = [A[0] - u[0] * 30 + n[0] * o, A[1] - u[1] * 30 + n[1] * o];
           const r1: Punto = [B[0] + u[0] * 34 + n[0] * o, B[1] + u[1] * 34 + n[1] * o];
           const ang = (Math.atan2(u[1], u[0]) * 180) / Math.PI;
@@ -230,10 +288,10 @@ export function Animacion({ ejercicio, activa = true, className, angulo }: {
                 <line x1={r0[0]} y1={r0[1]} x2={r1[0]} y2={r1[1]} strokeWidth="5" />
                 <line x1={r0[0]} y1={r0[1]} x2={r0[0]} y2="189" strokeWidth="5" />
                 <line x1={r1[0]} y1={r1[1]} x2={r1[0]} y2="189" strokeWidth="5" />
-                <line x1={C[0] + n[0] * 6} y1={C[1] + n[1] * 6} x2={C[0] + n[0] * o} y2={C[1] + n[1] * o} strokeWidth="6" />
+                <line x1={C[0] + u[0] * 6 + n[0] * alto} y1={C[1] + u[1] * 6 + n[1] * alto} x2={C[0] + u[0] * 6 + n[0] * o} y2={C[1] + u[1] * 6 + n[1] * o} strokeWidth="6" />
               </g>
               <rect x="-2.5" y="-20" width="5" height="40" rx="2" fill={COLOR_IMPLEMENTO}
-                transform={`translate(${C[0] + n[0] * 6} ${C[1] + n[1] * 6}) rotate(${ang})`} />
+                transform={`translate(${C[0] + u[0] * 4 + n[0] * alto} ${C[1] + u[1] * 4 + n[1] * alto}) rotate(${ang})`} />
             </g>
           );
         })()
@@ -253,7 +311,7 @@ export function Animacion({ ejercicio, activa = true, className, angulo }: {
           {anim.polea2 && <circle cx={p.man2[0]} cy={p.man2[1]} r="4" />}
         </g>
       )}
-      {imp === 'maquina' && !['ext-rodilla', 'curl-femoral', 'curl-femoral-acostado', 'pantorrilla', 'prensa', 'pantorrilla-prensa', 'dominada'].includes(ejercicio.patron) && (
+      {imp === 'maquina' && !['ext-rodilla', 'curl-femoral', 'curl-femoral-acostado', 'pantorrilla', 'pantorrilla-sentado', 'prensa', 'pantorrilla-prensa', 'dominada', 'pajaros-maquina'].includes(ejercicio.patron) && (
         <g fill={COLOR_IMPLEMENTO}>
           <rect x={p.man[0] - 7} y={p.man[1] - 3} width="14" height="6" rx="3" />
           {anim.palanca2 && <rect x={p.man2[0] - 7} y={p.man2[1] - 3} width="14" height="6" rx="3" />}
@@ -272,9 +330,12 @@ export function Animacion({ ejercicio, activa = true, className, angulo }: {
           {frente && <rect x={p.man2[0] - 4} y={p.man2[1] - 11} width="8" height="22" rx="3" />}
         </g>
       )}
-      {['ext-rodilla', 'curl-femoral', 'curl-femoral-acostado'].includes(ejercicio.patron) && (
-        <circle cx={p.tob[0]} cy={p.tob[1]} r="6" fill={COLOR_IMPLEMENTO} />
+      {palancaPierna && <circle cx={palancaPierna[0]} cy={palancaPierna[1]} r="6" fill={COLOR_IMPLEMENTO} />}
+      {ejercicio.patron === 'curl-femoral' && (
+        // Cojín que sujeta los muslos arriba de las rodillas.
+        <rect x={p.rod[0] - 22} y={p.rod[1] - 13} width="20" height="7" rx="3" fill={COLOR_IMPLEMENTO} />
       )}
+      <Flecha ejercicio={ejercicio} pa={pa3} pb={pb3} grados={GRADOS} elev={ELEV} haciaB={subiendo} />
       {nota && (
         <g>
           <rect x="4" y="4" width={Math.min(192, Math.max(60, nota.length * 7.2 + 14))} height="22" rx="11" fill="#ef4444" />
@@ -282,6 +343,51 @@ export function Animacion({ ejercicio, activa = true, className, angulo }: {
         </g>
       )}
     </svg>
+  );
+}
+
+/**
+ * Flecha que indica la dirección del movimiento: sigue la trayectoria real del punto que más se
+ * mueve (mano, pie, cadera…), un poco separada del cuerpo, con la punta hacia donde va ahora.
+ */
+function Flecha({ ejercicio, pa, pb, grados, elev, haciaB }: {
+  ejercicio: Ejercicio; pa: Pose3; pb: Pose3; grados: number; elev: number; haciaB: boolean;
+}) {
+  const pr = (pt: P3): Punto => { const r = proyectar(pt, grados, elev); return [r[0], r[1]]; };
+  // En abductores/aductores lo que importa son las rodillas (los pies casi no se ven al ras del piso).
+  const candidatos: Articulacion[] = ['abduccion', 'aduccion'].includes(ejercicio.patron) ? ['rod'] : ['man', 'man2', 'tob', 'tob2', 'pie', 'cad', 'hom', 'rod'];
+  let mejor: Articulacion = 'man';
+  let mov = 0;
+  for (const k of candidatos) {
+    const a = pr(pa[k]), b = pr(pb[k]);
+    const d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (d > mov + 3) { mov = d; mejor = k; }
+  }
+  if (mov < 9) return null; // isométricos (plancha): sin flecha
+  const N = 10;
+  const pts: Punto[] = [];
+  for (let i = 0; i <= N; i++) pts.push(pr(interpolarEj(ejercicio, pa, pb, i / N)[mejor]));
+  // Se separa hacia afuera del cuerpo (lejos del centro entre hombros y cadera).
+  const centro = pr(pa.cad);
+  const hom = pr(pa.hom);
+  const cx = (centro[0] + hom[0]) / 2, cy = (centro[1] + hom[1]) / 2;
+  const a = pts[0], b = pts[N];
+  let nx = -(b[1] - a[1]), ny = b[0] - a[0];
+  const ln = Math.hypot(nx, ny) || 1;
+  nx /= ln; ny /= ln;
+  const medio = pts[N / 2];
+  if ((medio[0] - cx) * nx + (medio[1] - cy) * ny < 0) { nx = -nx; ny = -ny; }
+  const sep = 11;
+  const tramo = pts.slice(1, N).map(([x, y]) => [x + nx * sep, y + ny * sep] as Punto);
+  const camino = haciaB ? tramo : [...tramo].reverse();
+  const fin = camino[camino.length - 1], previo = camino[camino.length - 2];
+  const ang = Math.atan2(fin[1] - previo[1], fin[0] - previo[0]);
+  const punta = (da: number): string => `${(fin[0] - 7 * Math.cos(ang + da)).toFixed(1)},${(fin[1] - 7 * Math.sin(ang + da)).toFixed(1)}`;
+  return (
+    <g opacity="0.9" pointerEvents="none">
+      <polyline points={camino.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')} fill="none" stroke="#facc15" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <polygon points={`${fin[0].toFixed(1)},${fin[1].toFixed(1)} ${punta(0.45)} ${punta(-0.45)}`} fill="#facc15" />
+    </g>
   );
 }
 
@@ -363,7 +469,7 @@ function poses3D(ejercicio: Ejercicio, anim: Anim): [Pose3, Pose3] {
 function poses3DBase(ejercicio: Ejercicio, anim: Anim): [Pose3, Pose3] {
   if (anim.tresD) return [anim.tresD.a, anim.tresD.b];
   const frente = !!anim.frente;
-  const [a, b] = animacion3D(anim.a, anim.b, frente);
+  const [a, b] = animacion3D(anim.a, anim.b, frente, ejercicio.patron === 'sentadilla-sumo');
   if (anim.barraHombros && implemento(ejercicio, !!anim.polea) === 'barra') {
     // Barra apoyada atrás del cuello: manos abiertas a la altura de los hombros, codos abajo y atrás.
     const hombros = (p: Pose3): Pose3 => {
@@ -393,8 +499,8 @@ function poses3DBase(ejercicio: Ejercicio, anim: Anim): [Pose3, Pose3] {
 }
 
 /** El monito en 3D visto desde `grados`. Sin bancos ni máquinas: solo cuerpo, piso e implemento. */
-function Vista3D({ ejercicio, anim, fase, grados, elevacion, nota, className }: {
-  ejercicio: Ejercicio; anim: Anim; fase: number; grados: number; elevacion?: number; nota?: string; className?: string;
+function Vista3D({ ejercicio, anim, fase, subiendo = true, grados, elevacion, nota, className }: {
+  ejercicio: Ejercicio; anim: Anim; fase: number; subiendo?: boolean; grados: number; elevacion?: number; nota?: string; className?: string;
 }) {
   const [pa, pb] = poses3D(ejercicio, anim);
   const q = interpolarEj(ejercicio, pa, pb, fase);
@@ -503,6 +609,7 @@ function Vista3D({ ejercicio, anim, fase, grados, elevacion, nota, className }: 
       {mueble}
       <Cuerpo q={q} grados={grados} elev={elev} primarios={ejercicio.primarios} secundarios={ejercicio.secundarios} intensidad={fase} />
       {implementos}
+      <Flecha ejercicio={ejercicio} pa={pa} pb={pb} grados={grados} elev={elev} haciaB={subiendo} />
       <Nota texto={nota} />
     </svg>
   );

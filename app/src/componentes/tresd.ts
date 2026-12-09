@@ -45,7 +45,7 @@ function largos(a: Pose, b: Pose): Map<string, number> {
 }
 
 /** Convierte una pose 2D a 3D. `frente` indica cómo está dibujada la original. */
-export function a3D(p: Pose, frente: boolean, l: Map<string, number>): Pose3 {
+export function a3D(p: Pose, frente: boolean, l: Map<string, number>, espinillaAtras = false): Pose3 {
   const r = {} as Pose3;
   for (const k of BASE) {
     const c = p[k]!;
@@ -56,7 +56,8 @@ export function a3D(p: Pose, frente: boolean, l: Map<string, number>): Pose3 {
     } else {
       let w = ANCHO[k] ?? 0;
       // Al doblar la cadera (sentadilla, sentado) las rodillas se abren un poco hacia afuera.
-      if (k === 'rod') w += 8 * Math.min(1, Math.max(0, (c[0] - p.cad[0]) / 30));
+      // (solo en sentadilla: rodilla adelante y más abajo que la cadera; sentado en máquina no).
+      if (k === 'rod' && c[1] - p.cad[1] > 6) w += 8 * Math.min(1, Math.max(0, (c[0] - p.cad[0]) / 30));
       r[k] = [-w, c[1], c[0] - 100];
       r[LEJANA[k]] = [w, f[1], f[0] - 100];
     }
@@ -70,10 +71,12 @@ export function a3D(p: Pose, frente: boolean, l: Map<string, number>): Pose3 {
     const extra = Math.sqrt(L * L - visto * visto);
     const lejano = hijo.endsWith('2');
     if (frente) {
-      // De frente: lo que falta va hacia adelante.
-      r[hijo][2] = r[padre][2] + extra;
-    } else if (!(padre.startsWith('cad') && hijo.startsWith('hom'))) {
-      // De lado: lo que falta va hacia afuera (el torso no se abre de lado).
+      // De frente: lo que falta va hacia adelante (en sentadilla, la espinilla se inclina: el tobillo queda atrás de la rodilla).
+      const atras = espinillaAtras && padre.startsWith('rod');
+      r[hijo][2] = r[padre][2] + (atras ? -extra : extra);
+    } else if (['hom', 'cod'].some((b) => padre.startsWith(b))) {
+      // De lado: lo que falta en los brazos va hacia afuera. El torso y las piernas no se abren de
+      // lado (si no, las rodillas y los pies se chuecan en extensiones, curl femoral, etc.).
       r[hijo][0] = r[padre][0] + (lejano ? extra : -extra);
     }
   }
@@ -95,9 +98,9 @@ export function a3D(p: Pose, frente: boolean, l: Map<string, number>): Pose3 {
 }
 
 /** Las dos poses de una animación, ya en 3D. */
-export function animacion3D(a: Pose, b: Pose, frente: boolean): [Pose3, Pose3] {
+export function animacion3D(a: Pose, b: Pose, frente: boolean, espinillaAtras = false): [Pose3, Pose3] {
   const l = largos(a, b);
-  return [a3D(a, frente, l), a3D(b, frente, l)];
+  return [a3D(a, frente, l, espinillaAtras), a3D(b, frente, l, espinillaAtras)];
 }
 
 /** Convierte un punto fijo del dibujo (polea, pivote) a 3D. */

@@ -93,3 +93,16 @@ Al abrir un ejercicio (detalle en la rutina o tocando una tarjeta del Catálogo)
 ### Prensa
 
 Es la prensa de 45° (la más común): respaldo reclinado, asiento bajo y plataforma en un riel diagonal. El riel se dibuja a partir de la trayectoria real de los pies (entre la pose A y la B), así la plataforma nunca se sale de él y queda perpendicular al riel, bajo las plantas.
+
+### Flechas de dirección
+
+Cada animación muestra una flecha amarilla junto al punto que más se mueve (mano, pie, cadera o rodillas en abductores). Sigue la trayectoria real, va un poco separada del cuerpo y la punta indica hacia dónde va en ese momento (cambia al regresar). Los ejercicios isométricos no la llevan.
+
+### Conversión a 3D: piernas
+
+En vista de lado, si en el dibujo un hueso de la pierna se ve más corto, ya no se compensa abriéndolo hacia afuera (eso chuecaba rodillas y pies en extensiones y curl femoral); solo los brazos se abren. Las rodillas se abren un poco solo en sentadilla (rodilla más abajo que la cadera). En dibujos de frente de sentadilla (sumo), la espinilla se inclina hacia atrás: el tobillo queda detrás de la rodilla.
+
+### Patrones propios
+
+Peso muerto (barra sobre el medio del pie, pegada a la espinilla, discos del tamaño real), sentadilla sumo (de frente, mancuerna entre las piernas), pantorrilla sentado (cojín sobre los muslos, puntas en el escalón) y pullover con mancuerna (acostado en el banco). Pallof se ve en 3D por defecto (`vista3D`) para que se entienda que el cable jala de lado.
+
