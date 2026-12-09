@@ -26,7 +26,7 @@ export type Musculo =
 export type Patron =
   | 'sentadilla' | 'prensa' | 'bisagra' | 'hip-thrust' | 'zancada' | 'ext-rodilla' | 'curl-femoral' | 'curl-femoral-acostado' | 'pantorrilla' | 'pantorrilla-prensa'
   | 'abduccion' | 'abduccion-pie' | 'aduccion' | 'patada-gluteo'
-  | 'press-horizontal' | 'press-inclinado' | 'press-vertical' | 'apertura' | 'apertura-maquina' | 'fondos' | 'fondos-pecho' | 'fondos-sentado'
+  | 'press-horizontal' | 'press-inclinado' | 'press-vertical' | 'press-arnold' | 'apertura' | 'apertura-maquina' | 'fondos' | 'fondos-pecho' | 'fondos-sentado'
   | 'remo' | 'remo-inclinado' | 'jalon' | 'pullover'
   | 'encogimiento' | 'remo-menton'
   | 'face-pull' | 'curl-detras' | 'curl-inclinado' | 'curl-predicador' | 'curl-concentrado' | 'curl-arana'

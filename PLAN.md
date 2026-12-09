@@ -74,6 +74,7 @@ Leyenda: `[x]` hecho · `[~]` en progreso · `[ ]` pendiente
 - [x] Simulación de 12 semanas en código (40 parejas) + recorrido de 3 semanas en Chrome con `?fecha=` — 2026-12-09
 - [x] Corregido tras la simulación: abdomen rescate a 5 días, no repetir ejercicios de las 2 sesiones anteriores, empuje siempre con press de hombro, prensa con pies altos ya no cuenta como cadera, cardio ocupado prefiere máquinas libres — 2026-12-09
 - [x] Animaciones nuevas: prensa 45°, pantorrilla en prensa, press de pecho en máquina sentado, peck deck, abducción de pie en polea, extensión de tríceps en polea rehecha — 2026-12-09
+- [x] Press Arnold de frente (se ve cómo abren los codos), rieles en todo lo de Smith, palanca en máquinas de pecho/hombro — 2026-12-09
 - [ ] Escenas específicas por máquina (hack, sentadilla perfecta)
 
 ### 1.5 Entrega

@@ -254,8 +254,8 @@ export const EJERCICIOS: Ejercicio[] = [
     ['trapecio'], [], ['+Brazos rectos', '+Pausa arriba 1 s', '-No dobles los codos']),
 
   // Hombro
-  e('press-arnold', 'Press Arnold', 'hombro-press', 'compuesto', ['mancuernas'], 'press-vertical',
-    ['deltoide-frontal', 'deltoide-lateral'], ['triceps'], ['+Gira las palmas al subir', '+Sentado con respaldo', '-No arquees la espalda'], { notas: ['Gira: palmas al frente', 'Palmas hacia ti'] }),
+  e('press-arnold', 'Press Arnold', 'hombro-press', 'compuesto', ['mancuernas'], 'press-arnold',
+    ['deltoide-frontal', 'deltoide-lateral'], ['triceps'], ['+Gira las palmas al subir', '+Sentado con respaldo', '-No arquees la espalda'], { notas: ['Abre y gira las palmas', 'Cierra: palmas hacia ti'] }),
   e('elevacion-lateral-sentado', 'Elevación lateral sentado', 'hombro-lateral', 'aislamiento', ['mancuernas'], 'elev-lateral-sentado',
     ['deltoide-lateral'], [], ['+Sentado, sin impulso', '+Hasta la altura del hombro', '-No encojas el hombro']),
   e('elevacion-lateral-unilateral', 'Elevación lateral a una mano en polea', 'hombro-lateral', 'aislamiento', ['polea'], 'elev-lateral-una',

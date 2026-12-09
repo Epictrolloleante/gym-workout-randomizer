@@ -86,6 +86,8 @@ function EscenaSvg({ escena }: { escena: Escena }) {
           <rect x="140" y="120" width="8" height="68" stroke="none" opacity="0.7" />
         </g>
       );
+    case 'respaldo-frente':
+      return <g fill={c}><rect x="78" y="44" width="44" height="90" rx="4" opacity="0.6" /><rect x="70" y="134" width="60" height="9" rx="3" /><rect x="96" y="143" width="8" height="45" /></g>;
     case 'maquina-frente':
       return <g fill={c}><rect x="78" y="44" width="44" height="90" rx="4" opacity="0.6" /><rect x="70" y="134" width="60" height="9" rx="3" /><rect x="96" y="143" width="8" height="45" /><rect x="40" y="48" width="8" height="40" rx="3" opacity="0.8" /><rect x="152" y="48" width="8" height="40" rx="3" opacity="0.8" /></g>;
     case 'banco-frente':
@@ -144,6 +146,20 @@ export function Animacion({ ejercicio, activa = true, className }: { ejercicio: 
     <svg viewBox="0 0 200 200" className={className} role="img" aria-label={`Animación: ${ejercicio.nombre}`}>
       <line x1="0" y1="189" x2="200" y2="189" stroke="#3f3f46" strokeWidth="2" />
       <EscenaSvg escena={anim.escena} />
+      {imp === 'barra' && ejercicio.equipo[0] === 'smith' && (
+        // Smith: la barra va guiada por rieles verticales.
+        <g stroke="#71717a" strokeLinecap="round">
+          <line x1={p.man[0]} y1="6" x2={p.man[0]} y2="189" strokeWidth="4" />
+          <line x1={p.man[0] - 8} y1="6" x2={p.man[0] + 8} y2="6" strokeWidth="5" />
+        </g>
+      )}
+      {imp === 'maquina' && anim.palanca && (
+        // Brazo de la máquina: del pivote a la agarradera.
+        <g>
+          <line x1={anim.palanca[0]} y1={anim.palanca[1]} x2={p.man[0]} y2={p.man[1]} stroke="#71717a" strokeWidth="7" strokeLinecap="round" />
+          <circle cx={anim.palanca[0]} cy={anim.palanca[1]} r="6" fill="#52525b" />
+        </g>
+      )}
       {imp === 'polea' && anim.polea && (
         <g>
           <circle cx={anim.polea[0]} cy={anim.polea[1]} r="5" fill="#71717a" />

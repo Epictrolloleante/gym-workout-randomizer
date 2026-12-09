@@ -12,7 +12,7 @@ export type Articulacion =
 export type Punto = [number, number];
 export type Pose = Partial<Record<Articulacion, Punto>> & Record<'cab' | 'hom' | 'cod' | 'man' | 'cad' | 'rod' | 'tob' | 'pie', Punto>;
 
-export type Escena = 'tapete' | 'ninguna' | 'asiento' | 'banco' | 'banco-inclinado' | 'banco-hip' | 'paralelas' | 'escalon' | 'silla-romana' | 'asiento-fondos' | 'predicador' | 'banco-bajo' | 'banco-arana' | 'maquina-abdomen' | 'banco-frente' | 'maquina-frente' | 'prensa';
+export type Escena = 'tapete' | 'ninguna' | 'asiento' | 'banco' | 'banco-inclinado' | 'banco-hip' | 'paralelas' | 'escalon' | 'silla-romana' | 'asiento-fondos' | 'predicador' | 'banco-bajo' | 'banco-arana' | 'maquina-abdomen' | 'banco-frente' | 'maquina-frente' | 'prensa' | 'respaldo-frente';
 
 export interface Animacion {
   a: Pose;
@@ -26,6 +26,8 @@ export interface Animacion {
   frente?: boolean;
   /** Con barra, la barra va sobre los hombros (zancada, pantorrilla). */
   barraHombros?: boolean;
+  /** Si es máquina: pivote del brazo de la máquina (se dibuja una palanca hasta la mano). */
+  palanca?: Punto;
 }
 
 const PARADO: Pose = {
@@ -134,17 +136,24 @@ export const ANIMACIONES: Record<Patron, Animacion> = {
     b: con(PARADO, { hom: [106, 54], cab: [112, 34], cod: [114, 72], man: [124, 86], rod2: [72, 132], tob2: [48, 150], pie2: [42, 160] }),
   },
   'press-horizontal': {
-    escena: 'banco',
+    escena: 'banco', palanca: [16, 64],
     a: { cab: [38, 140], hom: [56, 146], cod: [50, 166], man: [58, 138], cad: [110, 148], rod: [146, 150], tob: [150, 184], pie: [162, 188] },
     b: { cab: [38, 140], hom: [56, 146], cod: [57, 118], man: [58, 90], cad: [110, 148], rod: [146, 150], tob: [150, 184], pie: [162, 188] },
   },
   'press-inclinado': {
-    escena: 'banco-inclinado',
+    escena: 'banco-inclinado', palanca: [28, 36],
     a: { cab: [58, 104], hom: [70, 118], cod: [64, 140], man: [76, 116], cad: [110, 150], rod: [146, 150], tob: [150, 184], pie: [162, 188] },
     b: { cab: [58, 104], hom: [70, 118], cod: [80, 92], man: [86, 66], cad: [110, 150], rod: [146, 150], tob: [150, 184], pie: [162, 188] },
   },
+  'press-arnold': {
+    // De frente para que se vea el giro: empieza con codos juntos al frente y palmas hacia ti;
+    // al subir, abre los codos a los lados y gira las palmas al frente.
+    escena: 'respaldo-frente', frente: true,
+    a: con(FRENTE_SENTADO, { cod: [94, 106], man: [90, 80], cod2: [106, 106], man2: [110, 80] }),
+    b: con(FRENTE_SENTADO, { cod: [62, 68], man: [70, 42], cod2: [138, 68], man2: [130, 42] }),
+  },
   'press-vertical': {
-    escena: 'asiento',
+    escena: 'asiento', palanca: [36, 22],
     // Espalda pegada al respaldo; las manos suben un poco por delante de la cabeza.
     a: { cab: [80, 60], hom: [78, 82], cod: [80, 106], man: [94, 82], cad: [78, 134], rod: [116, 136], tob: [118, 172], pie: [130, 176] },
     b: { cab: [80, 60], hom: [78, 82], cod: [90, 58], man: [94, 32], cad: [78, 134], rod: [116, 136], tob: [118, 172], pie: [130, 176] },
