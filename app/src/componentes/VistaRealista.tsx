@@ -14,13 +14,6 @@ const cargar = (archivo: string) => {
   return cache.get(archivo)!;
 };
 
-/** Dedos cerrados alrededor de la barra (el movimiento grabado trae la mano abierta). */
-const AGARRE: [RegExp, number][] = [
-  [/^(index|middle|ring|pinky)_01_[lr]$/, 1.1],
-  [/^(index|middle|ring|pinky)_0[23]_[lr]$/, 1.25],
-  [/^thumb_0[23]_[lr]$/, 0.5],
-];
-
 export default function VistaRealista({ id, modelo, genero, grados, className }: {
   id: string; modelo: Modelo3D; genero: Genero; grados: number; className?: string;
 }) {
@@ -94,22 +87,15 @@ export default function VistaRealista({ id, modelo, genero, grados, className }:
         accion.timeScale = clip.duration / 1.5; // ~1.5 s por fase (bajar / subir)
         accion.play();
 
-        const conPista = new Set(clip.tracks.map((t) => t.name.split('.')[0]));
-        const dedos = [...huesos.values()].flatMap((b) => {
-          const r = AGARRE.find(([re]) => re.test(b.name));
-          if (!r || !modelo.implemento) return [];
-          const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), r[1]);
-          // Sin pista en la animación: se fija una sola vez (multiplicar cada cuadro lo haría girar sin fin).
-          if (!conPista.has(b.name)) {
-            b.quaternion.multiply(q);
-            return [];
-          }
-          return [{ b, q }];
-        });
+        // Punto de agarre: dentro del puño (entre muñeca y nudillos, un poco hacia la palma).
+        // Normal de la palma = (dedos × nudillos), con signo − en la mano derecha (medido en Blender).
+        const pos = (n: string) => huesos.get(n)!.getWorldPosition(new THREE.Vector3());
         const agarre = (lado: 'l' | 'r', v: THREE.Vector3) => {
-          const m = huesos.get(`hand_${lado}`)!.getWorldPosition(new THREE.Vector3());
-          const n = huesos.get(`middle_01_${lado}`)!.getWorldPosition(new THREE.Vector3());
-          return v.copy(m).lerp(n, 0.75);
+          const mano = pos(`hand_${lado}`);
+          const dedos = pos(`middle_01_${lado}`).sub(mano);
+          const nudillos = pos(`index_01_${lado}`).sub(pos(`pinky_01_${lado}`));
+          const palma = new THREE.Vector3().crossVectors(dedos, nudillos).normalize().multiplyScalar(lado === 'r' ? -1 : 1);
+          return v.copy(mano).addScaledVector(dedos, 0.6).addScaledVector(palma, 0.025);
         };
 
         // Implemento: barra con discos entre las dos manos.
@@ -173,7 +159,6 @@ export default function VistaRealista({ id, modelo, genero, grados, className }:
           const ahora = performance.now();
           mixer.update(Math.min((ahora - antes) / 1000, 0.1));
           antes = ahora;
-          for (const { b: hueso, q } of dedos) hueso.quaternion.multiply(q);
           cuerpo.updateMatrixWorld(true);
           if (modelo.implemento === 'barra') {
             agarre('l', a);
@@ -196,6 +181,8 @@ export default function VistaRealista({ id, modelo, genero, grados, className }:
       cancelAnimationFrame(raf);
       ro.disconnect();
       renderer.dispose();
+      // Liberar también el contexto WebGL: el navegador permite pocos y, al abrir varios ejercicios, dejaba la vista en negro.
+      renderer.forceContextLoss();
       escena.traverse((o) => {
         const m = o as THREE.Mesh;
         if (m.isMesh) {

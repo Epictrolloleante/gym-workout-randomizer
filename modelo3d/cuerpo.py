@@ -7,6 +7,40 @@ for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 macro = {"gender": genero, "age": 0.5, "muscle": 1.0, "weight": 0.58, "proportions": 1.0, "height": 0.55,
          "cupsize": 0.5, "firmness": 0.7, "race": {"asian": 0.33, "caucasian": 0.33, "african": 0.34}}
 h = HumanService.create_human(macro_detail_dict=macro)
+# Busto menos detallado: sin forma marcada del pezón (los dos) y un poco menos puntiagudo (ella).
+from bl_ext.blender_org.mpfb.services.targetservice import TargetService
+from bl_ext.blender_org.mpfb.services.locationservice import LocationService
+def objetivo(nombre, peso):
+    TargetService.load_target(h, os.path.join(LocationService.get_mpfb_data("targets"), "breast", nombre + ".target.gz"), weight=peso)
+objetivo("nipple-point-decr", 1.0); objetivo("nipple-size-decr", 1.0)
+if genero < 0.5: objetivo("breast-point-decr", 0.3)
+# Alisar alrededor del pezón (como con top deportivo): se hornean las formas y se promedia cada vértice con
+# sus vecinos, con más fuerza en el centro. El esqueleto se pone después, sobre la malla ya alisada.
+import bmesh
+TargetService.bake_targets(h)
+bm = bmesh.new(); bm.from_mesh(h.data); bm.verts.ensure_lookup_table()
+# Solo la piel (grupo "body"): la malla trae geometría auxiliar oculta (mallas, falda) delante del cuerpo.
+capa = bm.verts.layers.deform.verify(); g_body = h.vertex_groups['body'].index
+piel = [v for v in bm.verts if g_body in v[capa]]
+for lado in (-1, 1):
+    zona = [v for v in piel if 0.04 < lado * v.co.x < 0.17 and 1.02 < v.co.z < 1.40]
+    if not zona: continue
+    centro = min(zona, key=lambda v: v.co.y).co.copy()   # el punto más al frente (-Y)
+    # Se ajusta una superficie suave (cuadrática en x, z) al anillo que rodea la areola y los vértices de
+    # adentro se ponen sobre ella: desaparece el pezón y se conserva la curva del busto.
+    import numpy as np
+    R = 0.032
+    anillo = [v for v in piel if R <= (v.co - centro).length < 1.8 * R]
+    A = np.array([[1, v.co.x, v.co.z, v.co.x ** 2, v.co.z ** 2, v.co.x * v.co.z] for v in anillo])
+    coef = np.linalg.lstsq(A, np.array([v.co.y for v in anillo]), rcond=None)[0]
+    for v in piel:
+        d = (v.co - centro).length
+        if d < R * 1.2:
+            x, z = v.co.x, v.co.z
+            y = float(coef @ np.array([1, x, z, x * x, z * z, x * z]))
+            peso = 1.0 if d < R else (1.2 * R - d) / (0.2 * R)
+            v.co.y = v.co.y + (y - v.co.y) * peso
+bm.to_mesh(h.data); bm.free()
 rig = HumanService.add_builtin_rig(h, "game_engine")
 print("BONES", [b.name for b in rig.data.bones])
 # Borrar la geometría auxiliar (helpers) para exportar solo el cuerpo.

@@ -2,7 +2,7 @@
 
 Leyenda: `[x]` hecho · `[~]` en progreso · `[ ]` pendiente
 
-Última actualización: 2026-12-14 (piloto de modelo 3D realista)
+Última actualización: 2026-12-14 (modelo 3D: manos, barra y busto corregidos)
 
 ---
 
@@ -63,6 +63,7 @@ Leyenda: `[x]` hecho · `[~]` en progreso · `[ ]` pendiente
 
 ### 1.4b Mejoras visuales
 - [~] Modelo 3D realista (MPFB/Blender por scripts, three.js): piloto con sentadilla, press plano y curl con barra, hombre y mujer — 2026-12-14 (ver `modelo3d/README.md`)
+  - [x] Manos en puño alrededor de la barra en toda la repetición (antes se doblaban dos veces o se abrían a medio movimiento); barra de sentadilla sobre el trapecio; en press la barra baja al pecho; busto de la mujer sin forma marcada del pezón; la vista realista libera el contexto WebGL al cerrarse (antes se ponía en negro tras abrir varios) — 2026-12-14
 - [ ] Pulir silueta del mapa muscular
 - [ ] Integrar fotos de free-exercise-db (inicio/fin) donde existan
 - [x] Corregir animaciones reportadas: femoral acostado, pantorrilla (escalón), fondos sentado/pecho, elevación lateral (vista frontal) — 2026-12-08

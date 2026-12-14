@@ -112,4 +112,6 @@ Peso muerto (barra sobre el medio del pie, pegada a la espinilla, discos del tam
 En el visor, los ejercicios con modelo muestran **✏️ Dibujo / 🧍 Realista** y **♂ / ♀**. El realista es un cuerpo
 atlético de MPFB animado con las mismas poses del dibujo; se gira igual (arrastrar o botones de vista).
 Pipeline y pasos en `modelo3d/README.md`. Piloto: sentadilla con barra, press plano con barra, curl con barra.
+2026-12-14: manos en puño con la barra cruzando la palma (antes los dedos se doblaban dos veces y la atravesaban),
+barra de la sentadilla sobre el trapecio (IK) y busto de la mujer sin forma marcada del pezón.
 Pendiente: más ejercicios, máquinas, mancuernas y polea; resaltar el músculo trabajado.
