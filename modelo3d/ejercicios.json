@@ -1,0 +1,72 @@
+{
+  "_doc": "Opciones de animar.py por ejercicio (ver su docstring). Para agregar uno: ponerlo aquí y en app/src/componentes/modelos3d.ts, y correr ./generar.sh <id>.",
+  "sentadilla-barra": {
+    "anclar": "pies",
+    "palmas": "adelante",
+    "barra": "espalda"
+  },
+  "press-plano-barra": {
+    "anclar": "cadera",
+    "palmas": "pies",
+    "barra": "torso"
+  },
+  "curl-barra": {
+    "anclar": "pies",
+    "palmas": "adelante"
+  },
+  "curl-inverso": {
+    "anclar": "pies",
+    "palmas": "atras"
+  },
+  "peso-muerto": {
+    "anclar": "pies",
+    "palmas": "atras",
+    "barra": "piernas"
+  },
+  "rumano-barra": {
+    "anclar": "pies",
+    "palmas": "atras",
+    "barra": "piernas"
+  },
+  "remo-barra": {
+    "anclar": "pies",
+    "palmas": "atras"
+  },
+  "press-inclinado-barra": {
+    "anclar": "cadera",
+    "palmas": "pies",
+    "barra": "torso",
+    "hacia_cadera": 0.22
+  },
+  "press-plano-mancuernas": {
+    "anclar": "cadera",
+    "palmas": "pies",
+    "barra": "torso"
+  },
+  "press-inclinado-mancuernas": {
+    "anclar": "cadera",
+    "palmas": "pies",
+    "barra": "torso",
+    "hacia_cadera": 0.22
+  },
+  "press-militar-mancuernas": {
+    "anclar": "cadera",
+    "palmas": "adelante"
+  },
+  "elevacion-lateral": {
+    "anclar": "pies",
+    "palmas": "pies",
+    "mango": "frente"
+  },
+  "curl-martillo": {
+    "anclar": "pies",
+    "palmas": "dentro",
+    "mango": "neutro"
+  },
+  "rumano-mancuernas": {
+    "anclar": "pies",
+    "palmas": "atras",
+    "barra": "piernas",
+    "holgura": 0.06
+  }
+}

@@ -1,19 +1,29 @@
 """Pasa las poses 3D de la app (modelo3d/poses/<id>.json) al esqueleto del modelo y saca vistas previas.
-Uso: blender -b cuerpo_h.blend -P animar.py -- <id> [anclar: pies|cadera] [palmas: adelante|pies|ninguna] [barra: manos|torso|espalda]
+Uso: blender -b cuerpo_h.blend -P animar.py -- <id> [anclar] [palmas] [barra] [mango]
+     (sin opciones: se toman de ejercicios.json)
+  anclar: "pies" (de pie: pies al piso) | "cadera" (acostado/sentado: la cadera queda donde la pone la app)
   barra: "manos" (por defecto, las manos siguen al dibujo), "torso" (press acostado: las manos van al mismo
          punto RELATIVO al torso que en el dibujo, con IK) o "espalda" (sentadilla: la barra va sobre el
          trapecio y los brazos la alcanzan con IK, porque las proporciones del monito no la dejan ahí).
-  palmas: hacia dónde miran las palmas al inicio con barra (adelante = curl/sentadilla; pies = press acostado);
-          "ninguna" = sin implemento (mano abierta, orientación de reposo)."""
+         "piernas" (peso muerto, rumano: la barra pasa rozando el frente de piernas y espinillas; IK).
+  palmas: hacia dónde miran las palmas al inicio: adelante (curl, sentadilla) | atras (peso muerto, remo, curl
+          inverso) | pies (press acostado; de pie = hacia abajo, elevación lateral) | dentro (agarre neutro,
+          martillo); "ninguna" = sin implemento (mano abierta, orientación de reposo).
+  mango:  dirección de lo que se agarra: "barra" (de una mano a la otra; también mancuernas alineadas) |
+          "frente" (mancuerna apuntando al frente: elevación lateral) | "neutro" (perpendicular al antebrazo,
+          hacia el frente y arriba: martillo)."""
 import bpy, json, math, os, sys
 from mathutils import Vector, Matrix
 
 args = sys.argv[sys.argv.index('--') + 1:]
 ID = args[0]
-ANCLA = args[1] if len(args) > 1 else 'pies'
-PALMAS = args[2] if len(args) > 2 else 'ninguna'
-BARRA = args[3] if len(args) > 3 else 'manos'
 AQUI = os.path.dirname(os.path.abspath(__file__)) if '__file__' in dir() else os.getcwd()
+# Opciones: de ejercicios.json (si el id está ahí) o de la línea de comandos.
+OPC = json.load(open(os.path.join(AQUI, 'ejercicios.json'))).get(ID, {})
+ANCLA = args[1] if len(args) > 1 else OPC.get('anclar', 'pies')
+PALMAS = args[2] if len(args) > 2 else OPC.get('palmas', 'ninguna')
+BARRA = args[3] if len(args) > 3 else OPC.get('barra', 'manos')
+MANGO = args[4] if len(args) > 4 else OPC.get('mango', 'barra')
 datos = json.load(open(os.path.join(AQUI, 'poses', f'{ID}.json')))
 cuadros = datos['cuadros']
 
@@ -115,6 +125,21 @@ if ANCLA == 'pies':
         bajo = min((mw @ pb['foot_l'].head).z, (mw @ pb['foot_r'].head).z)
         d = rest_inv @ Vector((meta.x - actual.x, meta.y - actual.y, tobillo_rest - bajo))
         pb['pelvis'].location += d; pb['pelvis'].keyframe_insert('location', frame=f)
+# IK analítica de 2 huesos: lleva la muñeca a T; el codo sigue apuntando hacia donde ya estaba (polo).
+def ik_brazo(l, T, f):
+    brazo, ante = pb['upperarm' + l], pb['lowerarm' + l]
+    Hm = brazo.head.copy(); l1 = (brazo.tail - brazo.head).length; l2 = (ante.tail - ante.head).length
+    d = min((T - Hm).length, (l1 + l2) * 0.999); eje = (T - Hm).normalized()
+    a = (l1 * l1 - l2 * l2 + d * d) / (2 * d); h = math.sqrt(max(l1 * l1 - a * a, 0))
+    polo = ante.head - Hm; polo = (polo - eje * polo.dot(eje)).normalized()
+    E = Hm + eje * a + polo * h; T = Hm + eje * d
+    for hueso, nuevo_y in ((brazo, E - Hm), (ante, T - E)):
+        M = hueso.matrix.copy(); act = M.to_3x3().col[1]
+        giro = act.rotation_difference(nuevo_y.normalized()).to_matrix()
+        M3 = giro @ M.to_3x3(); m = M3.to_4x4(); m.translation = M.translation if hueso is brazo else E
+        hueso.matrix = m; bpy.context.view_layer.update()
+        hueso.keyframe_insert('rotation_quaternion', frame=f)
+
 # ── Manos relativas al torso (press acostado) ──────────────────────────────────────────────────────
 # Copiar direcciones deja la barra donde no va (otras proporciones). Aquí cada mano va al mismo punto relativo
 # al torso que en el dibujo (fracción del largo cadera→cuello), sin hundirse en el pecho, y el brazo se resuelve
@@ -130,7 +155,7 @@ if BARRA == 'torso':
         rel.append({k: Vector(((P[k] - o).dot(lat) / L, (P[k] - o).dot(u) / L, (P[k] - o).dot(fr) / L)) for k in ('man', 'man2')})
     # El objetivo es la muñeca; el punto de agarre queda ~5 cm más arriba y ~7% del torso hacia la cabeza (medido).
     MIN_ALTO = 0.11     # m sobre el eje del torso (muñeca): con el agarre, la barra queda tocando el pecho
-    HACIA_CADERA = 0.07
+    HACIA_CADERA = OPC.get('hacia_cadera', 0.07)   # inclinado: más abajo (la app la pone en la clavícula)
     for f in range(1, len(cuadros) + 1):
         sc.frame_set(f); bpy.context.view_layer.update()
         cm = (pb['thigh_l'].head + pb['thigh_r'].head) / 2
@@ -138,19 +163,46 @@ if BARRA == 'torso':
         for k, l in (('man', '_r'), ('man2', '_l')):
             r = rel[f - 1][k]
             T = o + lat * r.x * L + u * (r.y - HACIA_CADERA) * L + fr * max(r.z * L, MIN_ALTO)
-            brazo, ante = pb['upperarm' + l], pb['lowerarm' + l]
-            Hm = brazo.head.copy(); l1 = (brazo.tail - brazo.head).length; l2 = (ante.tail - ante.head).length
-            d = min((T - Hm).length, (l1 + l2) * 0.999); eje = (T - Hm).normalized()
-            a = (l1 * l1 - l2 * l2 + d * d) / (2 * d); h = math.sqrt(max(l1 * l1 - a * a, 0))
-            polo = ante.head - Hm; polo = (polo - eje * polo.dot(eje)).normalized()
-            E = Hm + eje * a + polo * h; T = Hm + eje * d
-            for hueso, nuevo_y in ((brazo, E - Hm), (ante, T - E)):
-                M = hueso.matrix.copy(); act = M.to_3x3().col[1]
-                giro = act.rotation_difference(nuevo_y.normalized()).to_matrix()
-                M3 = giro @ M.to_3x3(); m = M3.to_4x4(); m.translation = M.translation if hueso is brazo else E
-                hueso.matrix = m; bpy.context.view_layer.update()
-                hueso.keyframe_insert('rotation_quaternion', frame=f)
+            ik_brazo(l, T, f)
 
+
+# ── Barra pegada a las piernas (peso muerto, rumano) ───────────────────────────────────────────────
+# Con las proporciones del monito, la barra queda dentro de las espinillas o lejos de los muslos. En cada cuadro
+# se mide el frente de las piernas (malla deformada, |x| < 18 cm) a la altura del agarre y se lleva el agarre
+# justo delante (HOLGURA = radio de la barra o de la cabeza de la mancuerna + piel). La altura no cambia.
+if BARRA == 'piernas':
+    HOLGURA = OPC.get('holgura', 0.022)
+    # Solo vértices de piel de las piernas (el modificador Mask cambia los índices, así que se apaga al medir).
+    grupos = {g.index for g in cuerpo.vertex_groups if g.name.startswith(('thigh', 'calf', 'foot', 'ball'))}
+    gcuerpo = cuerpo.vertex_groups.get('body')
+    piel_piernas = [v.index for v in cuerpo.data.vertices
+                    if any(g.group == gcuerpo.index for g in v.groups)
+                    and sum(g.weight for g in v.groups if g.group in grupos) > 0.5]
+    for m in cuerpo.modifiers:
+        if m.type == 'MASK': m.show_viewport = False
+    print('PIERNAS vértices', len(piel_piernas))
+    def agarre(l):
+        m = pb['hand' + l].head; return m + (pb['middle_01' + l].head - m) * 0.6
+    for f in range(1, len(cuadros) + 1):
+        sc.frame_set(f); bpy.context.view_layer.update()
+        for _ in range(3):
+            dg = bpy.context.evaluated_depsgraph_get(); ev = cuerpo.evaluated_get(dg); me = ev.to_mesh()
+            mwc = cuerpo.matrix_world
+            z = (mw @ ((agarre('_r') + agarre('_l')) / 2)).z
+            pts = [mwc @ me.vertices[i].co for i in piel_piernas]
+            frente = min((p.y for p in pts if abs(p.z - z) < 0.03), default=None)
+            ev.to_mesh_clear()
+            if frente is None: break
+            hecho = True
+            for l in ('_r', '_l'):
+                g = mw @ agarre(l); meta_y = frente - HOLGURA
+                if abs(g.y - meta_y) < 0.004: continue
+                hecho = False
+                delta = mw.inverted().to_3x3() @ Vector((0, meta_y - g.y, 0))
+                ik_brazo(l, pb['lowerarm' + l].tail + delta, f)
+            if hecho: break
+    for m in cuerpo.modifiers:
+        if m.type == 'MASK': m.show_viewport = True
 # ── Manos con barra ──────────────────────────────────────────────────────────────────────────────
 # Puño: los dedos cierran girando en +X local y la palma mira a +Z local de la mano (probado en las dos).
 # Para sujetar la barra, el eje X de la mano va paralelo a la barra (la barra cruza la palma) y la palma
@@ -170,11 +222,15 @@ if PALMAS != 'ninguna':
         barra = (P['man2'] - P['man']).normalized()                  # de la mano derecha a la izquierda
         lateral = (P['cad2'] - P['cad']).normalized()
         arriba = (P['cuello'] - P['cadmid']).normalized()
-        referencia = lateral.cross(arriba).normalized() if PALMAS == 'adelante' else -arriba
+        frente = lateral.cross(arriba).normalized()
         for l in ('_r', '_l'):
             ante, mano = pb['lowerarm' + l], pb['hand' + l]
             fa = (ante.tail - ante.head).normalized()
-            x = barra.copy()
+            hacia_centro = lateral if l == '_r' else -lateral
+            referencia = {'adelante': frente, 'atras': -frente, 'pies': -arriba, 'dentro': hacia_centro}[PALMAS]
+            if MANGO == 'frente': x = rechazo(frente, fa).normalized()
+            elif MANGO == 'neutro': x = rechazo(frente + arriba, fa).normalized()
+            else: x = barra.copy()
             y = rechazo(fa, x).normalized()
             z = x.cross(y)
             # Dos soluciones (palma hacia un lado o al otro): al inicio, hacia la referencia; después, continuidad.

@@ -114,4 +114,5 @@ atlético de MPFB animado con las mismas poses del dibujo; se gira igual (arrast
 Pipeline y pasos en `modelo3d/README.md`. Piloto: sentadilla con barra, press plano con barra, curl con barra.
 2026-12-14: manos en puño con la barra cruzando la palma (antes los dedos se doblaban dos veces y la atravesaban),
 barra de la sentadilla sobre el trapecio (IK) y busto de la mujer sin forma marcada del pezón.
-Pendiente: más ejercicios, máquinas, mancuernas y polea; resaltar el músculo trabajado.
+2026-12-14: 14 ejercicios de peso libre con modelo realista (barra y mancuernas, banco plano/inclinado/asiento).
+Pendiente: máquinas y poleas, ejercicios a una mano o alternos; resaltar el músculo trabajado.
