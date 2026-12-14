@@ -12,6 +12,14 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icono.svg'],
+      workbox: {
+        // Modelos 3D realistas: no van en la descarga inicial; se guardan al verlos la primera vez.
+        runtimeCaching: [{
+          urlPattern: /\/modelos\/.*\.glb$/,
+          handler: 'CacheFirst',
+          options: { cacheName: 'modelos-3d', expiration: { maxEntries: 400 } },
+        }],
+      },
       manifest: {
         name: 'Gym Random',
         short_name: 'Gym',

@@ -433,7 +433,9 @@ function limiteCodo(ej: Ejercicio): number | null {
 }
 
 /** Pose intermedia; en ejercicios de pecho el codo nunca pasa del límite seguro en ningún cuadro. */
-function interpolarEj(ejercicio: Ejercicio, a: Pose3, b: Pose3, t: number): Pose3 {
+// Exportada también para `scripts/exportar-poses3d.mjs` (modelo realista en Blender).
+// oxlint-disable-next-line react/only-export-components
+export function interpolarEj(ejercicio: Ejercicio, a: Pose3, b: Pose3, t: number): Pose3 {
   const q = interpolar3(a, b, t);
   const limite = limiteCodo(ejercicio);
   if (limite === null) return q;
@@ -445,7 +447,8 @@ function interpolarEj(ejercicio: Ejercicio, a: Pose3, b: Pose3, t: number): Pose
   return codoSeguro(q, limite);
 }
 
-function poses3D(ejercicio: Ejercicio, anim: Anim): [Pose3, Pose3] {
+// oxlint-disable-next-line react/only-export-components
+export function poses3D(ejercicio: Ejercicio, anim: Anim): [Pose3, Pose3] {
   let [a, b] = poses3DBase(ejercicio, anim);
   const limite = limiteCodo(ejercicio);
   // Las poses hechas en 3D ya respetan el límite (y moverlas rompería la flexión constante del codo).

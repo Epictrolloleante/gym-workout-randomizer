@@ -106,3 +106,10 @@ En vista de lado, si en el dibujo un hueso de la pierna se ve más corto, ya no 
 
 Peso muerto (barra sobre el medio del pie, pegada a la espinilla, discos del tamaño real), sentadilla sumo (de frente, mancuerna entre las piernas), pantorrilla sentado (cojín sobre los muslos, puntas en el escalón) y pullover con mancuerna (acostado en el banco). Pallof se ve en 3D por defecto (`vista3D`) para que se entienda que el cable jala de lado.
 
+
+## Modelo realista (piloto, 2026-12-14)
+
+En el visor, los ejercicios con modelo muestran **✏️ Dibujo / 🧍 Realista** y **♂ / ♀**. El realista es un cuerpo
+atlético de MPFB animado con las mismas poses del dibujo; se gira igual (arrastrar o botones de vista).
+Pipeline y pasos en `modelo3d/README.md`. Piloto: sentadilla con barra, press plano con barra, curl con barra.
+Pendiente: más ejercicios, máquinas, mancuernas y polea; resaltar el músculo trabajado.

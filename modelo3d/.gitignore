@@ -1,0 +1,6 @@
+# Se regeneran con los scripts (ver README.md)
+*.blend
+*.blend1
+tmp/
+poses/
+salida/

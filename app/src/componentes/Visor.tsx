@@ -1,7 +1,10 @@
-import { useRef, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import type { Ejercicio } from '../data/tipos';
 import { Animacion } from './Animacion';
 import { ANIMACIONES } from './poses';
+import { guardarGenero, leerGenero, MODELOS_3D, type Genero } from './modelos3d';
+
+const VistaRealista = lazy(() => import('./VistaRealista'));
 
 const VISTAS: { nombre: string; grados: number | null }[] = [
   { nombre: 'Original', grados: null },
@@ -17,6 +20,10 @@ const VISTAS: { nombre: string; grados: number | null }[] = [
  */
 export function Visor({ ejercicio, className }: { ejercicio: Ejercicio; className?: string }) {
   const [grados, setGrados] = useState<number | null>(null);
+  const modelo = MODELOS_3D[ejercicio.id];
+  const [realista, setRealista] = useState(false);
+  const [genero, setGenero] = useState<Genero>(leerGenero);
+  const cambiarGenero = (g: Genero) => { guardarGenero(g); setGenero(g); };
   const arrastre = useRef<{ x: number; g: number } | null>(null);
   const anim = ANIMACIONES[ejercicio.patron];
   const base = anim?.tresD?.angulo ?? (anim?.frente ? 0 : 90);
@@ -35,8 +42,26 @@ export function Visor({ ejercicio, className }: { ejercicio: Ejercicio; classNam
   return (
     <div className={className}>
       <div onPointerDown={empezar} onPointerMove={mover} onPointerUp={soltar} onPointerCancel={soltar} className="touch-pan-y select-none">
-        <Animacion ejercicio={ejercicio} angulo={grados ?? undefined} className="w-full rounded-3xl bg-zinc-900" />
+        {modelo && realista ? (
+          <Suspense fallback={<div className="aspect-square w-full rounded-3xl bg-zinc-900" />}>
+            <VistaRealista id={ejercicio.id} modelo={modelo} genero={genero} grados={grados ?? 60} className="w-full rounded-3xl bg-zinc-900" />
+          </Suspense>
+        ) : (
+          <Animacion ejercicio={ejercicio} angulo={grados ?? undefined} className="w-full rounded-3xl bg-zinc-900" />
+        )}
       </div>
+      {modelo && (
+        <div className="mt-2 flex items-center justify-center gap-1">
+          <button onClick={() => setRealista(false)}
+            className={`rounded-full px-3 py-1.5 text-sm font-bold ${!realista ? 'bg-zinc-200 text-zinc-900' : 'bg-zinc-800 text-zinc-300'}`}>✏️ Dibujo</button>
+          <button onClick={() => setRealista(true)}
+            className={`rounded-full px-3 py-1.5 text-sm font-bold ${realista ? 'bg-zinc-200 text-zinc-900' : 'bg-zinc-800 text-zinc-300'}`}>🧍 Realista</button>
+          {realista && (['h', 'm'] as const).map((g) => (
+            <button key={g} onClick={() => cambiarGenero(g)}
+              className={`rounded-full px-3 py-1.5 text-sm ${genero === g ? 'bg-zinc-600 font-bold' : 'bg-zinc-800 text-zinc-400'}`}>{g === 'h' ? '♂' : '♀'}</button>
+          ))}
+        </div>
+      )}
       <div className="mt-2 flex items-center justify-center gap-1">
         {VISTAS.map((v) => {
           const activa = v.grados === null ? grados === null : grados !== null && Math.round(grados) === v.grados;

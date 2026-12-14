@@ -2,7 +2,7 @@
 
 Leyenda: `[x]` hecho · `[~]` en progreso · `[ ]` pendiente
 
-Última actualización: 2026-12-09 (pestaña Salud con gráficas y respaldo en Google Drive)
+Última actualización: 2026-12-14 (piloto de modelo 3D realista)
 
 ---
 
@@ -62,6 +62,7 @@ Leyenda: `[x]` hecho · `[~]` en progreso · `[ ]` pendiente
 - [x] Temporizador de descanso — 2026-12-08
 
 ### 1.4b Mejoras visuales
+- [~] Modelo 3D realista (MPFB/Blender por scripts, three.js): piloto con sentadilla, press plano y curl con barra, hombre y mujer — 2026-12-14 (ver `modelo3d/README.md`)
 - [ ] Pulir silueta del mapa muscular
 - [ ] Integrar fotos de free-exercise-db (inicio/fin) donde existan
 - [x] Corregir animaciones reportadas: femoral acostado, pantorrilla (escalón), fondos sentado/pecho, elevación lateral (vista frontal) — 2026-12-08
